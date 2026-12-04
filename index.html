@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Daily ダッシュボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 毎日続けた事実を、誇らしく、正確に
+   IDEA: 薬の箱。連続日数がラベルの主役、カレンダーは服用記録シート
+   PICTURE: 半年分の学習カレンダー（ヒートマップ）を大きく
+   COLOUR/TYPE: 白・エメラルド・淡いピンク・黒 / Schibsted Grotesk 800 + Noto Sans JP
+   LAYOUT: 箱を区画に切るように、太い線で矩形に分割 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef7f2);--mute:light-dark(#555,#9fb8ac);--em:#00a86b;--emk:light-dark(#007a4e,#3fd69a);--pk:light-dark(#ffd6e0,#4a2430);--line:light-dark(#0b0b0b,#2f5a47);--card:light-dark(#f2f7f4,#0a2219);--bad:light-dark(#c4123f,#ff7d9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+a.btn,button{font:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;cursor:pointer}
+a.btn.pri,button.pri{background:var(--em);border-color:var(--em);color:#fff}
+a:focus-visible,button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+h2{font-size:20px;line-height:1.3;margin:0 0 12px}
+.box{border:3px solid var(--line);border-radius:16px;padding:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:3px solid var(--line)}
+.brand{font-weight:800;font-size:20px}.brand b{color:var(--emk)}
+.demo{display:none;background:var(--pk);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px;align-items:center;gap:12px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:18px;margin-top:18px}
+.streak{background:var(--em);color:#fff;border-color:var(--em);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.streak .n{font-size:clamp(72px,12vw,132px);font-weight:800;line-height:.95;letter-spacing:-.02em}
+.streak .u{font-size:22px;font-weight:800}
+.streak .st{background:rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;font-weight:600}
+.streak .st a{color:#fff}
+.streak .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.streak .meta b{display:block;font-size:24px}
+.cal h2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cal h2 small{font-size:13px;color:var(--mute);font-weight:400;display:flex;align-items:center;gap:4px}
+.cal h2 small i{display:inline-block;width:12px;height:12px;border-radius:3px}
+#heat{height:190px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">English <b>Daily</b></div>
+    <a class="btn pri" href="practice.html">今日の練習を始める →</a>
+  </header>
+  <div class="demo" id="demo"><span id="demoMsg"></span><button id="demoBtn">サンプルを表示</button></div>
+
+  <section class="hero">
+    <div class="box streak">
+      <div><div class="n" id="streak">0</div><div class="u">日連続で練習中</div></div>
+      <div class="st" id="status">読み込み中…</div>
+      <div class="meta"><span>最長記録<b id="longest">0日</b></span><span>今日の型<b id="nowPat">—</b></span></div>
+    </div>
+    <div class="box cal">
+      <h2>学習カレンダー <small>少<i style="background:var(--card)"></i><i style="background:#00a86b44"></i><i style="background:#00a86b88"></i><i style="background:#00a86bcc"></i><i style="background:#00a86b"></i>多（分）</small></h2>
+      <div class="fig" id="heat"><svg id="heatSvg" role="img" aria-label="日ごとの学習時間のカレンダー"></svg></div>
+    </div>
+  </section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+.kpi .l{font-size:14px;color:var(--mute);font-weight:600}
+.kpi .v{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi .v small{font-size:16px;margin-left:2px}
+.kpi .d{font-size:14px;margin-top:4px}
+.up{color:var(--emk);font-weight:700}.down{color:var(--bad);font-weight:700}
+.meter{height:10px;border-radius:99px;background:var(--card);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--em)}
+.kpi.pink{background:var(--pk);border-color:var(--pk)}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <section class="kpis">
+    <div class="box kpi"><div class="l">学習した日</div><div class="v" id="kDays">0<small>日</small></div><div class="d" id="kDaysD"></div></div>
+    <div class="box kpi"><div class="l">合計の学習時間</div><div class="v" id="kMin">0<small>分</small></div><div class="d" id="kMinD"></div></div>
+    <div class="box kpi"><div class="l">進んだ型</div><div class="v" id="kPat">0<small>/ 20</small></div><div class="meter"><i id="kPatM" style="width:0"></i></div></div>
+    <div class="box kpi pink"><div class="l">発音の正確さ（直近7回）</div><div class="v" id="kAcc">—</div><div class="d" id="kAccD"></div></div>
+  </section>
+
+<style>
+.trend{margin-top:18px}
+#chart{height:260px}
+.medals{margin-top:18px}
+.mrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.medal{text-align:center;font-size:13px;color:var(--mute)}
+.medal svg{width:100%;max-width:84px;aspect-ratio:1;display:block;margin:0 auto 4px}
+.medal.got{color:var(--ink);font-weight:700}
+@media(max-width:600px){.mrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+  <section class="box trend">
+    <h2 id="trendTitle">発音の正確さの推移</h2>
+    <div class="fig" id="chart"><svg id="chartSvg" role="img" aria-label="回ごとの発音の正確さ"></svg></div>
+  </section>
+  <section class="box medals">
+    <h2>バッジ（学習した日数）</h2>
+    <div class="mrow" id="medals"></div>
+  </section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;margin-top:18px}
+.wrow{display:grid;grid-template-columns:7em minmax(0,1fr) 2.5em;gap:8px;align-items:center;margin-bottom:8px;font-size:15px}
+.wrow .b{height:14px;border-radius:4px;background:var(--pk)}
+.wrow .b i{display:block;height:100%;border-radius:4px;background:var(--bad)}
+.wrow span:last-child{text-align:right;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:6px 8px}
+td{padding:8px;border-bottom:1px solid var(--card);vertical-align:top}
+td.num{text-align:right;white-space:nowrap}
+.empty{color:var(--mute)}
+footer{margin:28px 0 40px;font-size:14px;color:var(--mute)}
+footer details{margin-top:8px}
+code{overflow-wrap:anywhere}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--card)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+  <section class="two">
+    <div class="box"><h2>苦手な単語 トップ8</h2><div id="weak"></div></div>
+    <div class="box"><h2>最近の記録</h2>
+      <table class="stack"><thead><tr><th>日付</th><th>型</th><th>自分の文</th><th class="num">正確さ</th><th class="num">時間</th></tr></thead><tbody id="recent"></tbody></table>
+    </div>
+  </section>
+  <footer>
+    記録は <code>data/sessions.json</code> から表示しています。練習後にClaudeの「Code」タブで「記録して」と頼むと更新されます。
+    <details><summary>データの形式</summary><pre id="schema"></pre></details>
+  </footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const now=new Date(),today=ymd(now);
+let S=[],P=[],TOTAL=20;
+
+$('#schema').textContent=JSON.stringify({date:"2026-12-05",minutes:12,pattern_id:2,pattern:"I'm working on ~.",attempts:9,correct:6,accuracy:0.86,own_sentence:"I'm working on a login page.",weak_words:["working"],memo:"",conversation:true},null,2);
+
+function demoData(){
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const words=["working","think","usually","through","the","really","could","schedule","three","world"];
+  const out=[];let pid=1;
+  for(let i=70;i>=0;i--){
+    if(i>2&&rnd()<.14)continue;
+    const acc=Math.min(.98,.55+(70-i)*.005+rnd()*.12);
+    const w=words.filter(()=>rnd()<.18).slice(0,3);
+    out.push({date:ymd(add(now,-i)),minutes:8+Math.round(rnd()*9),pattern_id:Math.min(20,pid),pattern:P[Math.min(20,pid)-1]?.pattern||'',attempts:8+Math.round(rnd()*6),correct:5,accuracy:Math.round(acc*100)/100,own_sentence:"I'm working on a login page.",weak_words:w.length?w:["working"],memo:"",conversation:rnd()<.8});
+    if(rnd()<.36)pid++;
+  }
+  return out;
+}
+
+function stats(){
+  const byDay={};S.forEach(s=>{byDay[s.date]=(byDay[s.date]||0)+(+s.minutes||0)});
+  const days=Object.keys(byDay).sort();
+  let cur=0,d=byDay[today]!==undefined?now:add(now,-1);
+  while(byDay[ymd(d)]!==undefined){cur++;d=add(d,-1)}
+  let longest=0,run=0,prev=null;
+  days.forEach(x=>{run=prev&&ymd(add(pd(prev),1))===x?run+1:1;longest=Math.max(longest,run);prev=x});
+  return {byDay,days,cur,longest};
+}
+
+function render(){
+  const st=stats(),{byDay,days,cur,longest}=st;
+  const sorted=[...S].sort((a,b)=>a.date<b.date?-1:1);
+  $('#streak').textContent=cur;$('#longest').textContent=longest+'日';
+  const last=sorted[sorted.length-1];
+  const doneToday=byDay[today]!==undefined;
+  const nextId=!last?1:doneToday?last.pattern_id:Math.min(TOTAL,last.pattern_id+1);
+  $('#nowPat').textContent=P[nextId-1]?P[nextId-1].pattern:'—';
+  $('#status').innerHTML=doneToday?'今日の練習は完了。この調子で明日も！':cur>0?`今日はまだです。練習すると<b>${cur+1}日連続</b>になります。<a href="practice.html">練習する →</a>`:'今日から始めましょう。<a href="practice.html">練習する →</a>';
+  const total=Object.values(byDay).reduce((a,b)=>a+b,0);
+  $('#kDays').innerHTML=`${days.length}<small>日</small>`;
+  const thisMonth=days.filter(x=>x.slice(0,7)===today.slice(0,7)).length;
+  $('#kDaysD').textContent=`今月 ${thisMonth}日`;
+  $('#kMin').innerHTML=total>=60?`${Math.floor(total/60)}<small>時間</small>${total%60}<small>分</small>`:`${total}<small>分</small>`;
+  $('#kMinD').textContent=days.length?`1日平均 ${Math.round(total/days.length)}分`:'';
+  const maxPat=S.reduce((m,s)=>Math.max(m,+s.pattern_id||0),0);
+  TOTAL=Math.max(P.length||20,maxPat);
+  $('#kPat').innerHTML=`${maxPat}<small>/ ${TOTAL}</small>`;$('#kPatM').style.width=(maxPat/TOTAL*100)+'%';
+  const accs=sorted.map(s=>+s.accuracy).filter(x=>!isNaN(x));
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  if(accs.length){
+    const r=accs.slice(-7),p=accs.slice(-14,-7);
+    $('#kAcc').innerHTML=`${Math.round(avg(r)*100)}<small>%</small>`;
+    if(p.length){const dlt=Math.round((avg(r)-avg(p))*100);$('#kAccD').innerHTML=`その前の7回より <span class="${dlt>=0?'up':'down'}">${dlt>=0?'+':''}${dlt}ポイント</span>`}else $('#kAccD').textContent='';
+  }else{$('#kAcc').textContent='—';$('#kAccD').textContent=''}
+  if(accs.length>=2){const f=Math.round(avg(accs.slice(0,3))*100),l=Math.round(avg(accs.slice(-3))*100);$('#trendTitle').textContent=l>=f?`発音の正確さは最初の3回の${f}%から、直近3回は${l}%に上がりました`:`発音の正確さの推移（直近3回の平均 ${l}%）`}
+  const MS=[3,7,14,30,50,100,200,365];
+  $('#medals').innerHTML=MS.map(m=>{const got=days.length>=m;return `<div class="medal${got?' got':''}"><svg viewBox="0 0 100 100" aria-hidden="true">
+    <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="${got?'#00a86b':'none'}" stroke="${got?'#007a4e':'currentColor'}" stroke-width="4" stroke-dasharray="${got?'0':'6 6'}"/>
+    <polygon points="50,16 80,33 80,67 50,84 20,67 20,33" fill="${got?'#ffffff22':'none'}"/>
+    <text x="50" y="${m>=100?59:61}" text-anchor="middle" font-size="${m>=100?26:32}" font-weight="800" fill="${got?'#fff':'currentColor'}" font-family="Schibsted Grotesk,sans-serif">${m}</text></svg>${got?m+'日 達成':'あと'+(m-days.length)+'日'}</div>`}).join('');
+  const wc={};S.forEach(s=>(s.weak_words||[]).forEach(w=>{w=String(w).toLowerCase();wc[w]=(wc[w]||0)+1}));
+  const wl=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,8),wm=wl[0]?wl[0][1]:1;
+  $('#weak').innerHTML=wl.length?wl.map(([w,c])=>`<div class="wrow"><span>${esc(w)}</span><span class="b"><i style="width:${c/wm*100}%"></i></span><span>${c}回</span></div>`).join(''):'<p class="empty">まだありません。🎤で赤くなった単語がここに集まります。</p>';
+  $('#recent').innerHTML=sorted.slice(-7).reverse().map(s=>`<tr><td style="white-space:nowrap">${esc(s.date.slice(5).replace('-','/'))}</td><td>${esc(s.pattern)}</td><td>${esc(s.own_sentence)}</td><td class="num">${isNaN(+s.accuracy)?'':Math.round(s.accuracy*100)+'%'}</td><td class="num">${esc(s.minutes)}分</td></tr>`).join('')||'<tr><td colspan="5" class="empty">まだ記録がありません。</td></tr>';
+  drawHeat();drawChart();
+}
+
+const heat=$('#heatSvg'),chart=$('#chartSvg');
+function drawHeat(){
+  const W=heat.clientWidth,H=heat.clientHeight;if(!W)return;
+  const {byDay}=stats();
+  const lab=W<520?0:26,gap=3;
+  let c=(H-22)/7-gap,weeks=Math.min(53,Math.floor((W-lab)/(c+gap)));
+  if(weeks<14){weeks=14;c=(W-lab)/weeks-gap}
+  const endSun=add(now,6-now.getDay()),first=add(endSun,-(weeks*7-1));
+  let s='',lastM=-1;
+  for(let w=0;w<weeks;w++){
+    for(let d=0;d<7;d++){
+      const day=add(first,w*7+d);if(day>now)continue;
+      const k=ymd(day),m=byDay[k],x=lab+w*(c+gap),y=18+d*(c+gap);
+      const col=m===undefined?'var(--card)':m<5?'#00a86b44':m<10?'#00a86b88':m<15?'#00a86bcc':'#00a86b';
+      s+=`<rect x="${x}" y="${y}" width="${c}" height="${c}" rx="3" fill="${col}"${k===today?' stroke="var(--ink)" stroke-width="2"':''}><title>${k}${m!==undefined?' '+m+'分':''}</title></rect>`;
+      if(d===0&&day.getMonth()!==lastM&&day.getDate()<=7){lastM=day.getMonth();s+=`<text x="${x}" y="12" font-size="12" fill="var(--mute)">${day.getMonth()+1}月</text>`}
+    }
+  }
+  if(lab)['月','水','金'].forEach((t,i)=>s+=`<text x="0" y="${18+(i*2+1)*(c+gap)+c*.75}" font-size="12" fill="var(--mute)">${t}</text>`);
+  heat.innerHTML=s;
+}
+function drawChart(){
+  const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;
+  const pts=[...S].sort((a,b)=>a.date<b.date?-1:1).filter(s=>!isNaN(+s.accuracy)).slice(-40);
+  if(pts.length<2){chart.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">2回以上記録すると推移が表示されます</text>`;return}
+  const L=W<520?30:40,R=12,T=14,B=28,iw=W-L-R,ih=H-T-B;
+  const X=i=>L+i*iw/(pts.length-1),Y=v=>T+(1-v)*ih;
+  let s='';
+  [0,.5,1].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--card)" stroke-width="2"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v*100}%</text>`);
+  const ma=pts.map((_,i)=>{const w=pts.slice(Math.max(0,i-6),i+1);return w.reduce((a,b)=>a+ +b.accuracy,0)/w.length});
+  s+=`<path d="M${X(0)},${Y(0)} `+pts.map((p,i)=>`L${X(i)},${Y(+p.accuracy)}`).join(' ')+` L${X(pts.length-1)},${Y(0)}Z" fill="#00a86b1f"/>`;
+  s+=`<path d="`+pts.map((p,i)=>`${i?'L':'M'}${X(i)},${Y(+p.accuracy)}`).join(' ')+`" fill="none" stroke="#00a86b88" stroke-width="2"/>`;
+  s+=`<path d="`+ma.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ')+`" fill="none" stroke="var(--emk)" stroke-width="4" stroke-linejoin="round"/>`;
+  const li=pts.length-1;s+=`<circle cx="${X(li)}" cy="${Y(ma[li])}" r="6" fill="var(--emk)"/>`;
+  s+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--mute)">${pts[0].date.slice(5).replace('-','/')}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${pts[li].date.slice(5).replace('-','/')}</text>`;
+  if(W>=520)s+=`<text x="${L+iw/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">太線：7回の移動平均</text>`;
+  chart.innerHTML=s;
+}
+const roHeat=new ResizeObserver(drawHeat);roHeat.observe(heat);
+const roChart=new ResizeObserver(drawChart);roChart.observe(chart);
+
+let real=[];
+$('#demoBtn').addEventListener('click',()=>{
+  const on=$('#demoBtn').dataset.on==='1';
+  S=on?real:demoData();$('#demoBtn').dataset.on=on?'0':'1';
+  $('#demoBtn').textContent=on?'サンプルを表示':'サンプルを消す';
+  $('#demoMsg').textContent=on?'まだ記録がありません。練習を記録すると、ここに表示されます。':'サンプルデータを表示中です（あなたの記録ではありません）。';
+  render();
+});
+(async()=>{
+  try{
+    const [p,s]=await Promise.all(['data/phrases.json','data/sessions.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
+    P=p;real=Array.isArray(s)?s:[];S=real;
+  }catch(e){$('#status').textContent='データを読み込めませんでした。GitHub Pagesの公開URLから開いてください。';return}
+  if(!real.length){$('#demo').style.display='flex';$('#demoMsg').textContent='まだ記録がありません。練習を記録すると、ここに表示されます。'}
+  render();
+})();
+}
+</script>
+</body>
+</html>
