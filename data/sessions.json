@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "date": "2026-12-04",
+    "minutes": 26,
+    "pattern_id": 1,
+    "pattern": "I work as ~.",
+    "attempts": 331,
+    "correct": 24,
+    "accuracy": 1,
+    "own_sentence": "I work as a software engineer in Nagoya",
+    "weak_words": [],
+    "memo": "フルスタックエンジニア",
+    "conversation": true
+  }
+]
