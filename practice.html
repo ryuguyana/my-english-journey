@@ -159,14 +159,44 @@ function speak(text,rate){
   u.voice=vs.find(v=>/google|natural|samantha/i.test(v.name))||vs[0]||null;
   speechSynthesis.speak(u);
 }
-function listen(btn,done){
+let active=null;
+function listen(btn,done,onInterim){
   if(!SR){notice('このブラウザは音声認識に対応していません。PCはChromeかEdge、AndroidはChromeで開いてください。');return}
-  const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;
-  const label=btn.textContent;btn.textContent='聞いています…';btn.classList.add('listening');btn.disabled=true;
-  const reset=()=>{btn.textContent=label;btn.classList.remove('listening');btn.disabled=false};
-  r.onresult=e=>{const alts=[...e.results[0]].map(x=>x.transcript);done(alts)};
-  r.onerror=e=>{if(e.error==='not-allowed')notice('マイクが許可されていません。アドレスバーの鍵マークからマイクを許可してください。');else if(e.error==='no-speech')notice('声が聞き取れませんでした。もう一度どうぞ。')};
-  r.onend=reset;
+  if(active){active.stop();return} // 聞いている途中でもう一度押すと終了
+  if('speechSynthesis' in window)speechSynthesis.cancel(); // お手本の音を拾わないように止める
+  const r=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;
+  r.continuous=!/Android/i.test(navigator.userAgent); // 少し黙っても切れないように（Androidは重複するので使わない）
+  const label=btn.textContent;btn.textContent='準備中…';btn.classList.add('listening');
+  let finals=[],interim='',timer=null;
+  const stopIn=ms=>{clearTimeout(timer);timer=setTimeout(()=>r.stop(),ms)};
+  const reset=()=>{clearTimeout(timer);active=null;btn.textContent=label;btn.classList.remove('listening')};
+  r.onstart=()=>{btn.textContent='🎤 どうぞ（押すと終了）';stopIn(8000)};
+  r.onresult=e=>{
+    interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const x=e.results[i];
+      if(x.isFinal)finals[i]=[...x].map(a=>a.transcript.trim());else interim+=x[0].transcript;
+    }
+    if(onInterim)onInterim((finals.filter(Boolean).map(f=>f[0]).join(' ')+' '+interim).trim());
+    stopIn(interim?2500:1500); // 話し終わって少したったら自動で終了
+  };
+  r.onerror=e=>{
+    const m={'not-allowed':'マイクが許可されていません。アドレスバーの鍵マークからマイクを許可してください。',
+      'no-speech':'声が聞き取れませんでした。「どうぞ」と出てから話してください。',
+      'audio-capture':'マイクが見つかりません。マイクの接続を確認してください。',
+      'network':'音声認識にはインターネット接続が必要です。接続を確認してください。'}[e.error];
+    if(m)notice(m);
+  };
+  r.onend=()=>{
+    reset();
+    const segs=finals.filter(Boolean);
+    if(!segs.length&&interim.trim())segs.push([interim.trim()]);
+    if(!segs.length)return;
+    const n=Math.max(...segs.map(s=>s.length)),alts=[];
+    for(let k=0;k<n;k++)alts.push(segs.map(s=>s[Math.min(k,s.length-1)]).join(' '));
+    done(alts);
+  };
+  active=r;
   try{r.start()}catch(e){reset()}
 }
 
@@ -223,9 +253,9 @@ document.addEventListener('click',e=>{
     it.querySelector('.res').innerHTML=resHTML(r);
     if(r.score===1)it.querySelector('.en').classList.remove('hidden');
     update();
-  });
+  },t=>{it.querySelector('.res').innerHTML=`<small>聞き取り中：${esc(t)}</small>`});
 });
-$('#ownMic').addEventListener('click',e=>listen(e.currentTarget,alts=>{$('#own').value=alts[0];save();update()}));
+$('#ownMic').addEventListener('click',e=>listen(e.currentTarget,alts=>{$('#own').value=alts[0];save();update()},t=>{$('#own').value=t}));
 const save=()=>store.set('ed-draft',{date:today,own:$('#own').value,memo:$('#memo').value,conv:$('#conv').checked});
 ['own','memo','conv','mins'].forEach(id=>$('#'+id).addEventListener('input',()=>{save();update()}));
 $('#conv').addEventListener('change',()=>{save();update()});
