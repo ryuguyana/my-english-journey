@@ -107,6 +107,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border-rad
 .wh{font-size:17px;margin:14px 0 2px}
 .item .ans .en{font-size:28px}
 .learn.done{outline:3px solid var(--ok);outline-offset:-3px}
+.lhint{display:none;font-weight:700}.item.hint .lhint{display:block}.item.hint [data-lact=hint]{display:none}
 .btns button.on{background:var(--em);border-color:var(--em);color:#fff}
 </style>
   <section class="step" id="s1">
@@ -143,10 +144,13 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border-rad
   </section>
   <section class="step" id="sl">
     <h2>おまけ 聞き取り（時間があれば・3分）</h2>
-    <p class="sub">時間がない日はとばしてOK。コピーして「English Coach」の新しいチャットに貼り付け → 音声モードで。短い話を聞いて、英語で答えます。</p>
+    <p class="sub">時間がない日はとばしてOK。🔊で短い話と質問を聞いて、答えを選ぶ。英文は答えたあとに出ます。何回聞いてもOK。まちがえた話は明日また出ます。</p>
+    <div id="listen"></div>
+    <h3 class="wh">もっと練習：English Coach で英語で答える</h3>
+    <p class="sub">コピーして「English Coach」の新しいチャットに貼り付け → 音声モードで。Claude の画面には英文が出るので、<b>スマホを伏せるか、画面を見ないで</b>聞いてください。</p>
     <pre id="lprompt"></pre>
     <div class="row"><button class="pri" id="copyL">聞き取りの頼み文をコピー</button><span class="copied" id="cp3"></span></div>
-    <div class="row"><input type="checkbox" id="lis"><label for="lis">聞き取りをした</label></div>
+    <div class="row"><input type="checkbox" id="lis"><label for="lis">English Coach でも聞き取りをした</label></div>
   </section>
   <section class="step" id="s5">
     <h2>6. 記録（1分）</h2>
@@ -165,7 +169,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const today=ymd(new Date());
 const start=Date.now();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let P=[],S=[],W=[],TW=[],wres={},idx=0,best={},attempts=0,correct=0;
+let P=[],S=[],W=[],TW=[],wres={},L=[],TL=[],lres={},idx=0,best={},attempts=0,correct=0;
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const notice=t=>{const n=$('#notice');n.textContent=t;n.style.display='block'};
@@ -340,6 +344,50 @@ document.addEventListener('click',e=>{
   else if(act==='mic')listen(b,alts=>mimic(it,alts),t=>{it.querySelector('.mres').innerHTML=`<small>聞き取り中：${esc(t)}</small>`});
 });
 
+// ---- 聞き取り（短い話＋質問）----
+// 記録の listening:[{id,ok}] から、最後にまちがえた話を先に、次にまだ出ていない話を出す。
+// choices の先頭が正解（画面ではまぜて出す）
+const LISTEN_PER_DAY=2;
+function pickListen(){
+  const st={};
+  [...S].sort((a,b)=>a.date<b.date?-1:1).forEach(s=>(Array.isArray(s.listening)?s.listening:[]).forEach(x=>{st[x.id]={ok:x.ok,last:s.date}}));
+  const due=L.filter(l=>st[l.id]&&!st[l.id].ok&&st[l.id].last<today);
+  const fresh=L.filter(l=>!st[l.id]);
+  return [...due,...fresh].slice(0,LISTEN_PER_DAY);
+}
+const lById=id=>L.find(l=>l.id===+id);
+const lSay=(l,rate)=>speak(`${l.en} ... Question. ${l.q}`,rate);
+function renderListen(){
+  if(!L.length){$('#listen').innerHTML='<div class="item">聞き取りの話を読み込めませんでした。</div>';return}
+  if(!TL.length){$('#listen').innerHTML='<div class="item">今日の聞き取りはもう終わりです。また明日！</div>';return}
+  $('#listen').innerHTML=TL.map(l=>{
+    const r=lres[l.id],done=r!==undefined,opts=shuffle(l.choices.map((c,i)=>({c,i})));
+    return `<div class="item${done?' open':''}" data-lid="${l.id}">
+    <div class="btns"><button class="pri" data-lact="say">🔊 聞く</button><button data-lact="slow">🔊 ゆっくり</button><button data-lact="q">🔊 質問だけ</button><button data-lact="hint">ヒント</button></div>
+    <div class="lhint">質問：${esc(l.qja)}</div>
+    <div class="choices">${opts.map(o=>`<button data-lact="choice" data-c="${o.i}" class="${done&&o.i===0?'right':''}"${done?' disabled':''}>${esc(o.c)}</button>`).join('')}</div>
+    <div class="res" aria-live="polite">${r===true?'<span class="score full">正解</span>':r===false?'<span class="score">まちがい</span>明日また出ます':''}</div>
+    <div class="ans"><div class="wex"><div><b>${esc(l.en)}</b></div><div class="ija">${esc(l.ja)}</div>
+    <div><b>Q. ${esc(l.q)}</b></div><div class="ija">${esc(l.qja)}</div><div class="wtip">聞き取りのコツ：${esc(l.tip)}</div></div></div>
+  </div>`}).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-lact]');if(!b)return;
+  const it=b.closest('.item'),l=lById(it.dataset.lid),act=b.dataset.lact;
+  if(act==='say')lSay(l,.85);
+  else if(act==='slow')lSay(l,.65);
+  else if(act==='q')speak(l.q,.8);
+  else if(act==='hint')it.classList.add('hint');
+  else if(act==='choice'){
+    const ok=+b.dataset.c===0;lres[l.id]=ok;
+    it.querySelectorAll('[data-lact=choice]').forEach(x=>{x.disabled=true;if(+x.dataset.c===0)x.classList.add('right')});
+    if(!ok)b.classList.add('wrong');
+    it.querySelector('.res').innerHTML=ok?'<span class="score full">正解</span>':'<span class="score">まちがい</span>明日また出ます';
+    it.classList.add('open');
+    store.set('ed-listen',{date:today,res:lres});update();
+  }
+});
+
 function render(){
   const p=P[idx];
   $('#patno').textContent=`型 ${p.id} / ${P.length}`;
@@ -359,10 +407,10 @@ function update(){
   const acc=keys.reduce((s,k)=>s+(best[k]?best[k].score:0),0)/keys.length;
   const weak=[...new Set(Object.values(best).flatMap(b=>b.words.filter(x=>!x.ok).map(x=>x.w)))];
   const words=TW.filter(({w})=>wres[w.id]!==undefined).map(({w})=>wres[w.id]==='new'?{id:w.id,en:w.en,new:true}:{id:w.id,en:w.en,ok:wres[w.id]});
-  const rec={date:today,minutes:+$('#mins').value||1,pattern_id:p.id,pattern:p.pattern,attempts,correct,accuracy:Math.round(acc*100)/100,own_sentence:own,weak_words:weak,memo,conversation:$('#conv').checked,listening:$('#lis').checked,words};
+  const rec={date:today,minutes:+$('#mins').value||1,pattern_id:p.id,pattern:p.pattern,attempts,correct,accuracy:Math.round(acc*100)/100,own_sentence:own,weak_words:weak,memo,conversation:$('#conv').checked,words,listening:TL.filter(l=>lres[l.id]!==undefined).map(l=>({id:l.id,ok:lres[l.id]})),listening_coach:$('#lis').checked};
   $('#record').textContent='記録して\n```json\n'+JSON.stringify(rec,null,2)+'\n```';
   document.querySelectorAll('#steps a').forEach((a,i)=>a.classList.toggle('done',
-    [Object.keys(best).some(k=>P[idx-1]&&k.startsWith(P[idx-1].id+'-')),keys.every(k=>best[k]&&best[k].score>=.9),TW.length>0&&TW.every(({w})=>wres[w.id]!==undefined),!!own,$('#conv').checked,$('#lis').checked,false][i]));
+    [Object.keys(best).some(k=>P[idx-1]&&k.startsWith(P[idx-1].id+'-')),keys.every(k=>best[k]&&best[k].score>=.9),TW.length>0&&TW.every(({w})=>wres[w.id]!==undefined),!!own,$('#conv').checked,(TL.length>0&&TL.every(l=>lres[l.id]!==undefined))||$('#lis').checked,false][i]));
 }
 
 document.addEventListener('click',e=>{
@@ -413,6 +461,7 @@ setInterval(()=>{const m=Math.max(1,Math.round((Date.now()-start)/60000));if(doc
     const [p,s]=await Promise.all(['data/phrases.json','data/sessions.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
     P=p;S=Array.isArray(s)?s:[];
     W=await fetch('data/words.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+    L=await fetch('data/listening.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   }catch(e){notice('データを読み込めませんでした。GitHub Pagesで公開したURLから開いてください（ファイルを直接開くと動きません）。');return}
   const last=[...S].sort((a,b)=>a.date<b.date?-1:1).pop();
   let id=!last?1:last.date===today?last.pattern_id:last.pattern_id+1;
@@ -425,6 +474,8 @@ setInterval(()=>{const m=Math.max(1,Math.round((Date.now()-start)/60000));if(doc
   const wd=store.get('ed-words');if(wd&&wd.date===today)wres=wd.res||{};
   // 今日すでに記録した単語は除いて選ぶ（同じ日に2回目の練習をしても重ならない）
   TW=pickWords();renderWords();
+  const ld=store.get('ed-listen');if(ld&&ld.date===today)lres=ld.res||{};
+  TL=pickListen();renderListen();
   render();
 })();
 }
