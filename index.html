@@ -145,7 +145,7 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const now=new Date(),today=ymd(now);
 let S=[],P=[],W=[],TOTAL=20;
 
-$('#schema').textContent=JSON.stringify({date:"2026-12-05",minutes:12,pattern_id:2,pattern:"I'm working on ~.",attempts:9,correct:6,accuracy:0.86,own_sentence:"I'm working on a login page.",weak_words:["working"],memo:"",conversation:true,words:[{id:3,en:"deadline",ok:true},{id:4,en:"feature",ok:false},{id:7,en:"explain",new:true}]},null,2);
+$('#schema').textContent=JSON.stringify({date:"2026-12-05",minutes:12,pattern_id:2,pattern:"I'm working on ~.",attempts:9,correct:6,accuracy:0.86,own_sentence:"I'm working on a login page.",weak_words:["working"],memo:"",conversation:true,listening:true,words:[{id:3,en:"deadline",ok:true},{id:4,en:"feature",ok:false},{id:7,en:"explain",new:true}]},null,2);
 
 function demoData(){
   let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
