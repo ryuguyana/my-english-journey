@@ -64,7 +64,7 @@ h2{font-size:20px;margin:0 0 4px;line-height:1.3}
     </div>
   </section>
   <nav class="steps" id="steps">
-    <a href="#s1">1 復習</a><a href="#s2">2 手本</a><a href="#s3">3 自分の文</a><a href="#s4">4 会話</a><a href="#s5">5 記録</a>
+    <a href="#s1">1 復習</a><a href="#s2">2 手本</a><a href="#sw">3 単語</a><a href="#s3">4 自分の文</a><a href="#s4">5 会話</a><a href="#s5">6 記録</a>
   </nav>
 
 <style>
@@ -88,6 +88,26 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border-rad
 .row input[type=number]{width:90px}
 .row input[type=checkbox]{width:24px;height:24px}
 .copied{color:var(--emk);font-weight:700;font-size:14px}
+.wtag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 8px;background:var(--pk);margin-right:6px;vertical-align:middle}
+.wtag.new{background:var(--em);color:#fff}
+.wtag.memo{background:var(--ink);color:var(--bg)}
+.wmemo{font-size:15px;font-weight:600}
+.wja{font-size:19px;font-weight:700}
+.wex{display:grid;gap:4px}
+.ans{display:none;gap:8px}.item.open .ans{display:grid}
+.item.open [data-wact=reveal]{display:none}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choices button{min-height:52px;line-height:1.3;padding:6px 10px;font-size:15px}
+.choices button[disabled]{opacity:.6;cursor:default}
+.choices button.right{opacity:1;background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.wrong{opacity:1;background:var(--bad);border-color:var(--bad);color:#fff}
+@media(max-width:420px){.choices{grid-template-columns:minmax(0,1fr)}}
+.wex .wtip{font-size:14px;color:var(--mute)}
+.wsum{font-weight:700;margin:0 0 10px}
+.wh{font-size:17px;margin:14px 0 2px}
+.item .ans .en{font-size:28px}
+.learn.done{outline:3px solid var(--ok);outline-offset:-3px}
+.btns button.on{background:var(--em);border-color:var(--em);color:#fff}
 </style>
   <section class="step" id="s1">
     <h2>1. 復習（2分）</h2>
@@ -99,8 +119,13 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border-rad
     <p class="sub">🔊ゆっくり → 🔊普通 → 声に出して3回 → 🎤で確認。全部の単語が緑になれば合格。</p>
     <div id="today"></div>
   </section>
+  <section class="step" id="sw">
+    <h2>3. 単語（5分）</h2>
+    <p class="wsum" id="wsum"></p>
+    <div id="words"></div>
+  </section>
   <section class="step" id="s3">
-    <h2>3. 自分の文（1分）</h2>
+    <h2>4. 自分の文（1分）</h2>
     <p class="sub">今日の型で、自分のことを1文言う。認識された文は直してもOK。</p>
     <div class="item">
       <div class="btns"><button class="pri" id="ownMic">🎤 話す</button></div>
@@ -110,14 +135,14 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border-rad
     </div>
   </section>
   <section class="step" id="s4">
-    <h2>4. Claudeと会話（5分）</h2>
+    <h2>5. Claudeと会話（5分）</h2>
     <p class="sub">コピーして「English Coach」プロジェクトの新しいチャットに貼り付け → 音声モードで会話。</p>
     <pre id="prompt"></pre>
     <div class="row"><button class="pri" id="copyPrompt">会話の頼み文をコピー</button><span class="copied" id="cp1"></span></div>
     <div class="row"><input type="checkbox" id="conv"><label for="conv">会話をした</label></div>
   </section>
   <section class="step" id="s5">
-    <h2>5. 記録（1分）</h2>
+    <h2>6. 記録（1分）</h2>
     <p class="sub">コピーして、Claudeの「Code」タブの my-english-journey セッションに貼り付けて送信。</p>
     <div class="row"><label for="mins">学習時間（分）</label><input type="number" id="mins" min="1" max="180" value="1"></div>
     <pre id="record"></pre>
@@ -133,7 +158,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const today=ymd(new Date());
 const start=Date.now();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let P=[],S=[],idx=0,best={},attempts=0,correct=0;
+let P=[],S=[],W=[],TW=[],wres={},idx=0,best={},attempts=0,correct=0;
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const notice=t=>{const n=$('#notice');n.textContent=t;n.style.display='block'};
@@ -224,6 +249,90 @@ function resHTML(r){
 const exKey=(p,i)=>`${p.id}-${i}`;
 const findEx=key=>{const [id,i]=key.split('-').map(Number);return P.find(p=>p.id===id).examples[i]};
 
+// ---- 単語（間隔をあけてくり返す） ----
+// 新しい単語はまず「覚える」だけ（new:true で記録。問題は次の日から）。
+// 記録(sessions.json)の words から単語ごとの段階(box)を計算する。言えたら+1、言えなかったら0に戻る。
+// 次に出る日 = 最後に出た日 + GAP[box]日。box が 3 以上で「覚えた」。
+const GAP=[1,1,3,7,14,30],NEW_PER_DAY=5,REVIEW_MAX=10;
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+function wordState(){
+  const st={};
+  [...S].sort((a,b)=>a.date<b.date?-1:1).forEach(s=>(s.words||[]).forEach(w=>{
+    const x=st[w.id]||(st[w.id]={box:0,last:null,seen:0});
+    if(!w.new)x.box=w.ok?Math.min(5,x.box+1):0;
+    x.last=s.date;x.seen++;
+  }));
+  return st;
+}
+function pickWords(){
+  const st=wordState();
+  const due=W.filter(w=>st[w.id]&&addDays(st[w.id].last,GAP[st[w.id].box])<=today)
+    .sort((a,b)=>st[a.id].box-st[b.id].box||(st[a.id].last<st[b.id].last?-1:1)).slice(0,REVIEW_MAX);
+  // 「言えなかったこと」(memo)から作った単語を先に出す。その中では新しく追加したものから
+  const fresh=[...W.filter(w=>!st[w.id]&&w.memo).reverse(),...W.filter(w=>!st[w.id]&&!w.memo)].slice(0,NEW_PER_DAY);
+  const mastered=W.filter(w=>st[w.id]&&st[w.id].box>=3).length;
+  $('#wsum').textContent=`覚えた単語 ${mastered}個 / 新しい単語 ${fresh.length}個・復習 ${due.length}個`;
+  if(!fresh.length&&W.length)notice('単語リストを全部始めました！Codeタブで「新しい単語を追加して」と頼んでください。');
+  return [...due.map(w=>({w,isNew:false})),...fresh.map(w=>({w,isNew:true}))];
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderWords(){
+  if(!W.length){$('#words').innerHTML='<div class="item">単語リストを読み込めませんでした。</div>';return}
+  if(!TW.length){$('#words').innerHTML='<div class="item">今日の単語はもう終わりです。また明日！</div>';return}
+  const rev=TW.filter(x=>!x.isNew),fresh=TW.filter(x=>x.isNew);
+  const wex=w=>`<div class="wex"><div><b>${esc(w.ex)}</b> <button data-wact="sayex" aria-label="例文を聞く">🔊</button></div><div class="ija">${esc(w.exja)}</div><div class="wtip">発音：${esc(w.tip)}</div></div>`;
+  let h='';
+  if(rev.length)h+=`<h3 class="wh">聞き取りテスト（${rev.length}個）</h3><p class="sub">🔊で聞いて、意味を選ぶ。何回聞いてもOK。まちがえた単語は明日また出ます。</p>`+rev.map(({w})=>{
+    const r=wres[w.id],opts=shuffle([w,...shuffle(W.filter(x=>x.id!==w.id&&x.ja!==w.ja)).slice(0,3)]);
+    return `<div class="item${r!==undefined?' open':''}" data-wid="${w.id}">
+    <div class="btns"><span class="wtag">復習</span><button class="pri" data-wact="say">🔊 聞く</button><button data-wact="slow">🔊 ゆっくり</button></div>
+    <div class="choices">${opts.map(o=>`<button data-wact="choice" data-c="${o.id}" class="${r!==undefined&&o.id===w.id?'right':''}"${r!==undefined?' disabled':''}>${esc(o.ja)}</button>`).join('')}</div>
+    <div class="res" aria-live="polite">${r===true?'<span class="score full">正解</span>':r===false?'<span class="score">まちがい</span>明日また出ます':''}</div>
+    <div class="ans"><div class="en">${esc(w.en)}</div><div class="wja">${esc(w.ja)}</div>${wex(w)}
+    <div class="btns"><button data-wact="mic">🎤 真似する</button></div><div class="mres"></div></div>
+  </div>`}).join('');
+  if(fresh.length)h+=`<h3 class="wh">新しい単語を覚える（${fresh.length}個）</h3><p class="sub">まず🔊で音だけ聞く → 何と言っているか考える → 「文字を見る」で確かめる → もう一度聞いて声に出す。テストは明日から（音を聞いて意味を選ぶ）。</p>`+fresh.map(({w})=>{const r=wres[w.id];return `<div class="item learn${r==='new'?' open done':''}" data-wid="${w.id}" data-learn="1">
+    ${w.memo?`<div class="wmemo"><span class="wtag memo">メモから</span>「${esc(w.memo)}」と言いたかった</div>`:''}
+    <div class="btns"><span class="wtag new">NEW</span><button class="pri" data-wact="say">🔊 単語</button><button data-wact="slow">🔊 ゆっくり</button><button data-wact="sayex">🔊 例文</button><button data-wact="reveal">文字を見る</button></div>
+    <div class="ans"><div class="en">${esc(w.en)}</div><div class="wja">${esc(w.ja)}</div>${wex(w)}
+    <div class="btns"><button data-wact="mic">🎤 真似する</button><button data-wact="learned" class="${r==='new'?'on':''}">${r==='new'?'✓ 覚えた':'覚えた'}</button></div><div class="mres"></div></div>
+  </div>`}).join('');
+  $('#words').innerHTML=h;
+}
+const wById=id=>W.find(w=>w.id===+id);
+function setLearned(it){
+  wres[it.dataset.wid]='new';it.classList.add('open','done');
+  const b=it.querySelector('[data-wact=learned]');b.classList.add('on');b.textContent='✓ 覚えた';
+  saveWords();update();
+}
+function choose(it,btn){
+  const w=wById(it.dataset.wid),ok=+btn.dataset.c===w.id;
+  wres[w.id]=ok;
+  it.querySelectorAll('[data-wact=choice]').forEach(b=>{b.disabled=true;if(+b.dataset.c===w.id)b.classList.add('right')});
+  if(!ok)btn.classList.add('wrong');
+  it.querySelector('.res').innerHTML=ok?'<span class="score full">正解</span>':'<span class="score">まちがい</span>明日また出ます';
+  it.classList.add('open');speak(w.en,.8);
+  saveWords();update();
+}
+function mimic(it,alts){
+  const w=wById(it.dataset.wid),t=norm(w.en).join(' ');
+  const hit=alts.find(h=>(' '+norm(h).join(' ')+' ').includes(' '+t+' '));
+  it.querySelector('.mres').innerHTML=hit?`<span class="res"><span class="score full">OK</span>きれいに言えました</span>`:`<span class="res"><span class="score">もう一度</span><small>聞き取り：${esc(alts[0])}</small></span>`;
+  if(hit&&it.dataset.learn&&wres[w.id]!=='new')setLearned(it);
+}
+const saveWords=()=>store.set('ed-words',{date:today,res:wres});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-wact]');if(!b)return;
+  const it=b.closest('.item'),w=wById(it.dataset.wid),act=b.dataset.wact;
+  if(act==='say')speak(w.en,1);
+  else if(act==='slow')speak(w.en,.6);
+  else if(act==='sayex')speak(w.ex,.8);
+  else if(act==='reveal')it.classList.add('open');
+  else if(act==='learned')setLearned(it);
+  else if(act==='choice')choose(it,b);
+  else if(act==='mic')listen(b,alts=>mimic(it,alts),t=>{it.querySelector('.mres').innerHTML=`<small>聞き取り中：${esc(t)}</small>`});
+});
+
 function render(){
   const p=P[idx];
   $('#patno').textContent=`型 ${p.id} / ${P.length}`;
@@ -240,10 +349,11 @@ function update(){
   const keys=p.examples.map((_,i)=>exKey(p,i));
   const acc=keys.reduce((s,k)=>s+(best[k]?best[k].score:0),0)/keys.length;
   const weak=[...new Set(Object.values(best).flatMap(b=>b.words.filter(x=>!x.ok).map(x=>x.w)))];
-  const rec={date:today,minutes:+$('#mins').value||1,pattern_id:p.id,pattern:p.pattern,attempts,correct,accuracy:Math.round(acc*100)/100,own_sentence:own,weak_words:weak,memo,conversation:$('#conv').checked};
+  const words=TW.filter(({w})=>wres[w.id]!==undefined).map(({w})=>wres[w.id]==='new'?{id:w.id,en:w.en,new:true}:{id:w.id,en:w.en,ok:wres[w.id]});
+  const rec={date:today,minutes:+$('#mins').value||1,pattern_id:p.id,pattern:p.pattern,attempts,correct,accuracy:Math.round(acc*100)/100,own_sentence:own,weak_words:weak,memo,conversation:$('#conv').checked,words};
   $('#record').textContent='記録して\n```json\n'+JSON.stringify(rec,null,2)+'\n```';
   document.querySelectorAll('#steps a').forEach((a,i)=>a.classList.toggle('done',
-    [Object.keys(best).some(k=>P[idx-1]&&k.startsWith(P[idx-1].id+'-')),keys.every(k=>best[k]&&best[k].score>=.9),!!own,$('#conv').checked,false][i]));
+    [Object.keys(best).some(k=>P[idx-1]&&k.startsWith(P[idx-1].id+'-')),keys.every(k=>best[k]&&best[k].score>=.9),TW.length>0&&TW.every(({w})=>wres[w.id]!==undefined),!!own,$('#conv').checked,false][i]));
 }
 
 document.addEventListener('click',e=>{
@@ -292,6 +402,7 @@ setInterval(()=>{const m=Math.max(1,Math.round((Date.now()-start)/60000));if(doc
   try{
     const [p,s]=await Promise.all(['data/phrases.json','data/sessions.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
     P=p;S=Array.isArray(s)?s:[];
+    W=await fetch('data/words.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   }catch(e){notice('データを読み込めませんでした。GitHub Pagesで公開したURLから開いてください（ファイルを直接開くと動きません）。');return}
   const last=[...S].sort((a,b)=>a.date<b.date?-1:1).pop();
   let id=!last?1:last.date===today?last.pattern_id:last.pattern_id+1;
@@ -301,6 +412,9 @@ setInterval(()=>{const m=Math.max(1,Math.round((Date.now()-start)/60000));if(doc
   const d=store.get('ed-draft');if(d&&d.date===today){$('#own').value=d.own||'';$('#memo').value=d.memo||'';$('#conv').checked=!!d.conv}
   if(!SR)notice('このブラウザは音声認識に対応していません。PCはChromeかEdge、AndroidはChromeで開いてください。');
   if('speechSynthesis' in window)speechSynthesis.getVoices();
+  const wd=store.get('ed-words');if(wd&&wd.date===today)wres=wd.res||{};
+  // 今日すでに記録した単語は除いて選ぶ（同じ日に2回目の練習をしても重ならない）
+  TW=pickWords();renderWords();
   render();
 })();
 }
