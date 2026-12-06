@@ -11,5 +11,18 @@
     "weak_words": [],
     "memo": "フルスタックエンジニア",
     "conversation": true
+  },
+  {
+    "date": "2026-12-06",
+    "minutes": 14,
+    "pattern_id": 2,
+    "pattern": "I'm working on ~.",
+    "attempts": 6,
+    "correct": 6,
+    "accuracy": 1,
+    "own_sentence": "I'm working as a team journey.",
+    "weak_words": [],
+    "memo": "価値検証",
+    "conversation": true
   }
 ]
