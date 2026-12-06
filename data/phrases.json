@@ -8,75 +8,75 @@
     {"en":"I'm working on a bug fix today.","ja":"今日はバグ修正をしています。"},
     {"en":"What are you working on?","ja":"何に取り組んでいるの？"}]},
   {"id":3,"pattern":"I usually ~.","ja":"ふだんは〜します","tip":"usually は「ユージュアリー」。最初の u を強く。","examples":[
-    {"en":"I usually start work at nine.","ja":"ふだんは9時に仕事を始めます。"},
-    {"en":"I usually write code in the morning.","ja":"ふだんは午前中にコードを書きます。"},
-    {"en":"I usually have a meeting every day.","ja":"ふだんは毎日ミーティングがあります。"}]},
+    {"en":"I usually get up at seven.","ja":"ふだんは7時に起きます。"},
+    {"en":"I usually cook dinner at home.","ja":"ふだんは家で夕ごはんを作ります。"},
+    {"en":"I usually go to bed at midnight.","ja":"ふだんは夜12時に寝ます。"}]},
   {"id":4,"pattern":"I like ~ing.","ja":"〜するのが好きです","tip":"like の k は小さく止める。「ライク」ではなく「ライッ」。","examples":[
-    {"en":"I like reading tech blogs.","ja":"技術ブログを読むのが好きです。"},
-    {"en":"I like working in a team.","ja":"チームで働くのが好きです。"},
-    {"en":"I like playing games on weekends.","ja":"週末にゲームをするのが好きです。"}]},
+    {"en":"I like walking in the park.","ja":"公園を散歩するのが好きです。"},
+    {"en":"I like cooking on weekends.","ja":"週末に料理をするのが好きです。"},
+    {"en":"I like watching movies at home.","ja":"家で映画を見るのが好きです。"}]},
   {"id":5,"pattern":"I'm good at ~.","ja":"〜が得意です","tip":"good at は「グダッ」。d と a をつなげる。","examples":[
-    {"en":"I'm good at writing tests.","ja":"テストを書くのが得意です。"},
-    {"en":"I'm good at finding bugs.","ja":"バグを見つけるのが得意です。"},
+    {"en":"I'm good at cooking curry.","ja":"カレーを作るのが得意です。"},
+    {"en":"I'm good at finding nice cafes.","ja":"いいカフェを見つけるのが得意です。"},
     {"en":"I'm not good at speaking English yet.","ja":"英語を話すのはまだ得意ではありません。"}]},
   {"id":6,"pattern":"I'm trying to ~.","ja":"〜しようとしています","tip":"trying to は「トライイントゥ」。to は軽く。","examples":[
     {"en":"I'm trying to learn English every day.","ja":"毎日英語を学ぼうとしています。"},
-    {"en":"I'm trying to fix this error.","ja":"このエラーを直そうとしています。"},
-    {"en":"I'm trying to finish it by Friday.","ja":"金曜までに終わらせようとしています。"}]},
+    {"en":"I'm trying to sleep early.","ja":"早く寝ようとしています。"},
+    {"en":"I'm trying to eat more vegetables.","ja":"野菜をもっと食べようとしています。"}]},
   {"id":7,"pattern":"I need to ~.","ja":"〜する必要があります","tip":"need to は d を発音せず「ニートゥ」に近くなる。","examples":[
-    {"en":"I need to check the logs.","ja":"ログを確認する必要があります。"},
-    {"en":"I need to update the document.","ja":"ドキュメントを更新する必要があります。"},
-    {"en":"Do I need to change this code?","ja":"このコードを変える必要がありますか？"}]},
-  {"id":8,"pattern":"I'm stuck on ~.","ja":"〜で行き詰まっています","tip":"stuck on は「スタッコン」。u は口を軽く開けた「ア」。","examples":[
-    {"en":"I'm stuck on a test failure.","ja":"テストの失敗で行き詰まっています。"},
-    {"en":"I'm stuck on the login feature.","ja":"ログイン機能で行き詰まっています。"},
-    {"en":"Are you stuck on something?","ja":"何かで行き詰まっていますか？"}]},
+    {"en":"I need to buy some milk.","ja":"牛乳を買わないといけません。"},
+    {"en":"I need to clean my room.","ja":"部屋を掃除しないといけません。"},
+    {"en":"Do I need to bring anything?","ja":"何か持っていく必要がありますか？"}]},
+  {"id":8,"pattern":"Do you want to ~?","ja":"〜しませんか？／〜したい？","tip":"Do you want to は会話では「ドゥユワナ」に近くなる。want の t は消えやすい。","examples":[
+    {"en":"Do you want to get lunch?","ja":"お昼ごはん行かない？"},
+    {"en":"Do you want to watch a movie?","ja":"映画見ない？"},
+    {"en":"Do you want to come with me?","ja":"いっしょに来る？"}]},
   {"id":9,"pattern":"Could you ~?","ja":"〜していただけますか？","tip":"Could you は「クッジュー」。d と y がまざる。","examples":[
-    {"en":"Could you review my code?","ja":"コードをレビューしていただけますか？"},
+    {"en":"Could you take a picture of us?","ja":"写真を撮っていただけますか？"},
     {"en":"Could you speak more slowly?","ja":"もう少しゆっくり話していただけますか？"},
-    {"en":"Could you send me the link?","ja":"リンクを送っていただけますか？"}]},
+    {"en":"Could you tell me the way to the station?","ja":"駅への道を教えていただけますか？"}]},
   {"id":10,"pattern":"Sorry, could you say that again?","ja":"すみません、もう一度言っていただけますか？","tip":"say that again は「セイザッタゲン」。聞き返しは会話の命綱。","examples":[
     {"en":"Sorry, could you say that again?","ja":"すみません、もう一度言っていただけますか？"},
     {"en":"Sorry, I didn't catch that.","ja":"すみません、聞き取れませんでした。"},
     {"en":"Could you say it in another way?","ja":"別の言い方で言っていただけますか？"}]},
   {"id":11,"pattern":"Do you mean ~?","ja":"〜という意味ですか？","tip":"mean は「ミーン」と長く。最後の n で舌を上につける。","examples":[
-    {"en":"Do you mean this function?","ja":"この関数のことですか？"},
-    {"en":"Do you mean next Monday?","ja":"来週の月曜日という意味ですか？"},
+    {"en":"Do you mean this one?","ja":"これのことですか？"},
+    {"en":"Do you mean next Saturday?","ja":"来週の土曜日という意味ですか？"},
     {"en":"What do you mean by that?","ja":"それはどういう意味ですか？"}]},
   {"id":12,"pattern":"I think ~.","ja":"〜だと思います","tip":"think の th は舌先を歯に軽く当てる。「シンク」にしない。","examples":[
-    {"en":"I think this design is better.","ja":"このデザインのほうが良いと思います。"},
-    {"en":"I think we need more tests.","ja":"もっとテストが必要だと思います。"},
-    {"en":"I don't think it's a big problem.","ja":"大きな問題ではないと思います。"}]},
+    {"en":"I think it will rain tomorrow.","ja":"明日は雨が降ると思います。"},
+    {"en":"I think this shop is good.","ja":"この店はいいと思います。"},
+    {"en":"I don't think it's too far.","ja":"そんなに遠くないと思います。"}]},
   {"id":13,"pattern":"What do you think about ~?","ja":"〜についてどう思いますか？","tip":"What do you は「ワダヤ」に近くなる。","examples":[
-    {"en":"What do you think about this idea?","ja":"このアイデアについてどう思いますか？"},
-    {"en":"What do you think about the new tool?","ja":"新しいツールについてどう思いますか？"},
-    {"en":"What do you think about remote work?","ja":"リモートワークについてどう思いますか？"}]},
-  {"id":14,"pattern":"Can I ask you about ~?","ja":"〜について聞いてもいいですか？","tip":"ask you は「アスキュー」。k と y をつなげる。","examples":[
-    {"en":"Can I ask you about the schedule?","ja":"スケジュールについて聞いてもいいですか？"},
-    {"en":"Can I ask you about your project?","ja":"あなたのプロジェクトについて聞いてもいいですか？"},
-    {"en":"Can I ask you a question?","ja":"質問してもいいですか？"}]},
+    {"en":"What do you think about this movie?","ja":"この映画についてどう思いますか？"},
+    {"en":"What do you think about this restaurant?","ja":"このレストランについてどう思いますか？"},
+    {"en":"What do you think about living in a big city?","ja":"大きな街に住むことについてどう思いますか？"}]},
+  {"id":14,"pattern":"Is there ~ near here?","ja":"この近くに〜はありますか？","tip":"Is there は「イズゼア」をつなげて「イゼァ」。th は舌先を歯に軽く当てる。","examples":[
+    {"en":"Is there a convenience store near here?","ja":"この近くにコンビニはありますか？"},
+    {"en":"Is there a good ramen shop near here?","ja":"この近くにおいしいラーメン屋はありますか？"},
+    {"en":"Is there a station near here?","ja":"この近くに駅はありますか？"}]},
   {"id":15,"pattern":"I'll ~.","ja":"〜します（今決めた意思）","tip":"I'll は「アイル」ではなく「アーゥ」に近い短い音。","examples":[
-    {"en":"I'll check it later.","ja":"あとで確認します。"},
-    {"en":"I'll follow up tomorrow.","ja":"明日フォローします。"},
-    {"en":"I'll send you the details.","ja":"詳細を送ります。"}]},
+    {"en":"I'll have a coffee, please.","ja":"コーヒーをお願いします。"},
+    {"en":"I'll call you later.","ja":"あとで電話します。"},
+    {"en":"I'll take this one.","ja":"これにします。"}]},
   {"id":16,"pattern":"Let me ~.","ja":"〜させてください","tip":"Let me は「レミー」。t はほぼ消える。","examples":[
     {"en":"Let me check.","ja":"確認させてください。"},
     {"en":"Let me think about it.","ja":"少し考えさせてください。"},
-    {"en":"Let me share my screen.","ja":"画面を共有させてください。"}]},
+    {"en":"Let me help you.","ja":"手伝わせてください。"}]},
   {"id":17,"pattern":"It depends on ~.","ja":"〜によります","tip":"depends on は「ディペンゾン」。s と o をつなげる。","examples":[
-    {"en":"It depends on the deadline.","ja":"締め切りによります。"},
-    {"en":"It depends on the customer.","ja":"お客さんによります。"},
-    {"en":"It depends on the situation.","ja":"状況によります。"}]},
+    {"en":"It depends on the weather.","ja":"天気によります。"},
+    {"en":"It depends on the price.","ja":"値段によります。"},
+    {"en":"It depends on the day.","ja":"日によります。"}]},
   {"id":18,"pattern":"I've been ~ing for ~.","ja":"〜の間ずっと〜しています","tip":"I've been は「アイヴビン」。been は短く「ビン」。","examples":[
-    {"en":"I've been working here for five years.","ja":"ここで5年働いています。"},
+    {"en":"I've been living here for five years.","ja":"ここに5年住んでいます。"},
     {"en":"I've been learning English for a month.","ja":"1か月英語を勉強しています。"},
-    {"en":"I've been using this tool for a long time.","ja":"このツールを長い間使っています。"}]},
+    {"en":"I've been waiting for twenty minutes.","ja":"20分待っています。"}]},
   {"id":19,"pattern":"I was going to ~, but ~.","ja":"〜するつもりでしたが、〜","tip":"going to は会話では「ガナ」になることが多い。","examples":[
-    {"en":"I was going to finish it, but I got a new task.","ja":"終わらせるつもりでしたが、新しいタスクが入りました。"},
+    {"en":"I was going to cook, but I was too tired.","ja":"料理するつもりでしたが、疲れすぎていました。"},
     {"en":"I was going to call you, but I forgot.","ja":"電話するつもりでしたが、忘れていました。"},
     {"en":"I was going to go out, but it rained.","ja":"出かけるつもりでしたが、雨が降りました。"}]},
   {"id":20,"pattern":"Thank you for ~.","ja":"〜をありがとうございます","tip":"Thank の th は舌先を上の歯に軽く当てて息を出す。「サ」でも「セ」でもない音。","examples":[
     {"en":"Thank you for your help.","ja":"手伝ってくれてありがとうございます。"},
-    {"en":"Thank you for reviewing my code.","ja":"コードをレビューしてくれてありがとうございます。"},
-    {"en":"Thank you for your time today.","ja":"今日はお時間をありがとうございます。"}]}
+    {"en":"Thank you for the nice dinner.","ja":"すてきな夕ごはんをありがとうございます。"},
+    {"en":"Thank you for coming today.","ja":"今日は来てくれてありがとうございます。"}]}
 ]
