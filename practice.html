@@ -165,7 +165,8 @@ function listen(btn,done,onInterim){
   if(active){active.stop();return} // 聞いている途中でもう一度押すと終了
   if('speechSynthesis' in window)speechSynthesis.cancel(); // お手本の音を拾わないように止める
   const r=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;
-  r.continuous=!/Android/i.test(navigator.userAgent); // 少し黙っても切れないように（Androidは重複するので使わない）
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  r.continuous=!mobile; // 少し黙っても切れないように（スマホは不安定なので使わない）
   const label=btn.textContent;btn.textContent='準備中…';btn.classList.add('listening');
   let finals=[],interim='',timer=null;
   const stopIn=ms=>{clearTimeout(timer);timer=setTimeout(()=>r.stop(),ms)};
@@ -194,7 +195,10 @@ function listen(btn,done,onInterim){
     if(!segs.length)return;
     const n=Math.max(...segs.map(s=>s.length)),alts=[];
     for(let k=0;k<n;k++)alts.push(segs.map(s=>s[Math.min(k,s.length-1)]).join(' '));
-    done(alts);
+    const en=alts.filter(a=>!/[぀-ヿ㐀-鿿]/.test(a)); // 日本語として聞き取られた候補は使わない
+    if(!en.length){notice('日本語として聞き取られました（「'+alts[0]+'」）。もう一度どうぞ。何度も続くときは、Google Chromeで開いてください（Edgeなどは日本語で聞き取ることがあります）。');return}
+    $('#notice').style.display='none';
+    done(en);
   };
   active=r;
   try{r.start()}catch(e){reset()}
