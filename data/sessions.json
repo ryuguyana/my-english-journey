@@ -27,7 +27,7 @@
   },
   {
     "date": "2026-12-07",
-    "minutes": 16,
+    "minutes": 21,
     "pattern_id": 3,
     "pattern": "I usually ~.",
     "attempts": 13,
@@ -64,7 +64,16 @@
         "new": true
       }
     ],
-    "listening": [],
+    "listening": [
+      {
+        "id": 1,
+        "ok": false
+      },
+      {
+        "id": 2,
+        "ok": false
+      }
+    ],
     "listening_coach": false
   }
 ]
