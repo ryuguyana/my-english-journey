@@ -24,5 +24,47 @@
     "weak_words": [],
     "memo": "価値検証",
     "conversation": true
+  },
+  {
+    "date": "2026-12-07",
+    "minutes": 16,
+    "pattern_id": 3,
+    "pattern": "I usually ~.",
+    "attempts": 13,
+    "correct": 6,
+    "accuracy": 1,
+    "own_sentence": "I urge you watch the videos on YouTube.",
+    "weak_words": [],
+    "memo": "",
+    "conversation": true,
+    "words": [
+      {
+        "id": 2,
+        "en": "validate",
+        "new": true
+      },
+      {
+        "id": 1,
+        "en": "full-stack",
+        "new": true
+      },
+      {
+        "id": 3,
+        "en": "weekend",
+        "new": true
+      },
+      {
+        "id": 4,
+        "en": "order",
+        "new": true
+      },
+      {
+        "id": 5,
+        "en": "recently",
+        "new": true
+      }
+    ],
+    "listening": [],
+    "listening_coach": false
   }
 ]
