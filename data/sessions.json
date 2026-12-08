@@ -75,5 +75,81 @@
       }
     ],
     "listening_coach": false
+  },
+  {
+    "date": "2026-12-08",
+    "minutes": 28,
+    "pattern_id": 4,
+    "pattern": "I like ~ing.",
+    "attempts": 20,
+    "correct": 9,
+    "accuracy": 1,
+    "own_sentence": "I like watching videos on YouTube.",
+    "weak_words": [],
+    "memo": "",
+    "conversation": true,
+    "words": [
+      {
+        "id": 1,
+        "en": "full-stack",
+        "ok": true
+      },
+      {
+        "id": 2,
+        "en": "validate",
+        "ok": true
+      },
+      {
+        "id": 3,
+        "en": "weekend",
+        "ok": true
+      },
+      {
+        "id": 4,
+        "en": "order",
+        "ok": true
+      },
+      {
+        "id": 5,
+        "en": "recently",
+        "ok": true
+      },
+      {
+        "id": 6,
+        "en": "schedule",
+        "new": true
+      },
+      {
+        "id": 7,
+        "en": "explain",
+        "new": true
+      },
+      {
+        "id": 8,
+        "en": "tired",
+        "new": true
+      },
+      {
+        "id": 9,
+        "en": "reservation",
+        "new": true
+      },
+      {
+        "id": 10,
+        "en": "actually",
+        "new": true
+      }
+    ],
+    "listening": [
+      {
+        "id": 1,
+        "ok": false
+      },
+      {
+        "id": 2,
+        "ok": true
+      }
+    ],
+    "listening_coach": true
   }
 ]
