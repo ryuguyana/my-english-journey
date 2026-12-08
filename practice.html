@@ -367,7 +367,7 @@ function renderListen(){
   $('#listen').innerHTML=TL.map(l=>{
     const r=lres[l.id],done=r!==undefined,opts=shuffle(l.choices.map((c,i)=>({c,i})));
     return `<div class="item${done?' open':''}" data-lid="${l.id}">
-    <div class="btns"><button class="pri" data-lact="say">🔊 聞く</button><button data-lact="slow">🔊 ゆっくり</button><button data-lact="q">🔊 質問だけ</button><button data-lact="hint">ヒント</button></div>
+    <div class="btns"><button class="pri" data-lact="say">🔊 聞く</button><button data-lact="slow">🔊 ゆっくり</button><button data-lact="story">🔊 話だけ</button><button data-lact="q">🔊 質問だけ</button><button data-lact="hint">ヒント</button></div>
     <div class="lhint">質問：${esc(l.qja)}</div>
     <div class="choices">${opts.map(o=>`<button data-lact="choice" data-c="${o.i}" class="${done&&o.i===0?'right':''}"${done?' disabled':''}>${esc(o.c)}</button>`).join('')}</div>
     <div class="res" aria-live="polite">${r===true?'<span class="score full">正解</span>':r===false?'<span class="score">まちがい</span>明日また出ます':''}</div>
@@ -380,6 +380,7 @@ document.addEventListener('click',e=>{
   const it=b.closest('.item'),l=lById(it.dataset.lid),act=b.dataset.lact;
   if(act==='say')lSay(l,.85);
   else if(act==='slow')lSay(l,.65);
+  else if(act==='story')speak(l.en,.85);
   else if(act==='q')speak(l.q,.8);
   else if(act==='hint')it.classList.add('hint');
   else if(act==='choice'){
