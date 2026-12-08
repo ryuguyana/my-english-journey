@@ -144,6 +144,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border-rad
     <p class="sub">コピーして「English Coach」プロジェクトの新しいチャットに貼り付け → 音声モードで会話。</p>
     <pre id="prompt"></pre>
     <div class="row"><button class="pri" id="copyPrompt">会話の頼み文をコピー</button><span class="copied" id="cp1"></span></div>
+    <label for="coach" class="ija">会話が終わったら、Claude の【まとめ】をここに貼り付け（次の日の復習に出ます）</label>
+    <textarea id="coach" rows="4" placeholder="【まとめ】&#10;× I like watch videos. → ○ I like watching videos.（動画を見るのが好きです）"></textarea>
     <div class="row"><input type="checkbox" id="conv"><label for="conv">会話をした</label></div>
   </section>
   <section class="step" id="sl">
@@ -173,7 +175,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const today=ymd(new Date());
 const start=Date.now();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let P=[],S=[],W=[],TW=[],wres={},L=[],TL=[],lres={},idx=0,best={},attempts=0,correct=0;
+let P=[],S=[],C=[],W=[],TW=[],wres={},L=[],TL=[],lres={},idx=0,best={},attempts=0,correct=0;
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const notice=t=>{const n=$('#notice');n.textContent=t;n.style.display='block'};
@@ -262,7 +264,9 @@ function resHTML(r){
   return `<span class="score${pct===100?' full':''}">${pct}%</span>`+r.words.map(x=>`<span class="${x.ok?'ok':'ng'}">${esc(x.w)}</span>`).join(' ')+`<small>聞き取り：${esc(r.heard)}</small>`;
 }
 const exKey=(p,i)=>`${p.id}-${i}`;
-const findEx=key=>{const [id,i]=key.split('-').map(Number);return P.find(p=>p.id===id).examples[i]};
+// 会話で直された文（data/corrections.json）。新しいものから3つを復習と会話に出す
+const recentC=()=>[...C].sort((a,b)=>b.id-a.id).slice(0,3);
+const findEx=key=>{if(key.startsWith('c-')){const c=C.find(x=>x.id===+key.slice(2));return {en:c.right,ja:c.ja}}const [id,i]=key.split('-').map(Number);return P.find(p=>p.id===id).examples[i]};
 
 // ---- 単語（間隔をあけてくり返す） ----
 // 新しい単語はまず「覚える」だけ（new:true で記録。問題は次の日から）。
@@ -400,12 +404,14 @@ function render(){
   $('#prev').disabled=idx===0;$('#next').disabled=idx===P.length-1;
   const r=P[idx-1];
   $('#review').innerHTML=r?`<p class="sub">前回の型：<b>${esc(r.pattern)}</b>（${esc(r.ja)}）</p>`+r.examples.map((ex,i)=>card(exKey(r,i),ex,true)).join(''):'<div class="item">今日が最初の型なので、復習はありません。2へ進みましょう。</div>';
+  const rc=recentC();
+  if(rc.length)$('#review').innerHTML+=`<p class="sub">前に会話で直された文</p>`+rc.map(c=>card('c-'+c.id,{en:c.right,ja:c.ja},true)).join('');
   $('#today').innerHTML=p.examples.map((ex,i)=>card(exKey(p,i),ex,false)).join('');
   update();
 }
 function update(){
   const p=P[idx],memo=$('#memo').value.trim(),own=$('#own').value.trim();
-  $('#prompt').textContent=`今日の型は「${p.pattern}」（${p.ja}）です。私は英語初心者（中学英語レベル）です。ゆっくり、簡単な単語で話してください。この型を私が使えるような質問をして、5往復ほど会話してください。私が詰まったら日本語でヒントをください。最後に、私の間違いを3つまで日本語で教えてください。`+(memo?`\n言いたかったけど言えなかったこと：${memo}`:'');
+  $('#prompt').textContent=`今日の型は「${p.pattern}」（${p.ja}）です。私は英語初心者（中学英語レベル）です。ゆっくり、簡単な単語で話してください。この型を私が使えるような質問をして、5往復ほど会話してください。私が詰まったら日本語でヒントをください。最後に、次の形でまとめてください（このまま記録に貼ります）：\n【まとめ】\n× 私の文 → ○ 直した文（日本語の意味）　※まちがいを3つまで\n単語：会話で言えなかった単語（英語 = 日本語）　※3つまで`+(memo?`\n言いたかったけど言えなかったこと：${memo}`:'')+(recentC().length?`\n前回直された文です。この表現を使う質問も入れてください：${recentC().map(c=>c.right).join(' / ')}`:'');
   $('#oprompt').textContent=`自分の文を作る練習をお願いします。私は英語初心者（中学英語レベル）です。今日の型は「${p.pattern}」（${p.ja}）です。私の毎日の生活（家・食事・趣味・週末など）について、この型で答えられる簡単な質問を英語で1つずつしてください。私が答えたら、(1) まちがいがあれば直した文、(2) もっと自然な言い方を1つ、を見せて、私にもう一度言わせてください。私が詰まったら日本語でヒントをください。これを3回くり返してください。最後に、私が作った文の中で一番いい文を1つ、直した形で教えてください。`+(memo?`\nこんなことも言いたいです（日本語）：${memo}`:'');
   const tw=TW.map(({w})=>w.en);
   $('#lprompt').textContent=`聞き取りの練習をお願いします。私は英語初心者（中学英語レベル）です。日常生活の短い話（3〜4文、簡単な単語、ゆっくり）を英語で話して、そのあと内容について英語で短い質問を1つしてください。私は英語で答えます。言い方がちがっても意味が合っていれば正解にしてください。答えられなかったら、もう一度ゆっくり話して、それでもだめなら日本語でヒントをください。これを3回くり返してください。話の中で、できれば今日の型「${p.pattern}」`+(tw.length?`と、次の単語を使ってください：${tw.join(', ')}。`:`を使ってください。`)+`最後に、聞き取れなかった単語や表現を日本語で教えてください。`;
@@ -413,7 +419,7 @@ function update(){
   const acc=keys.reduce((s,k)=>s+(best[k]?best[k].score:0),0)/keys.length;
   const weak=[...new Set(Object.values(best).flatMap(b=>b.words.filter(x=>!x.ok).map(x=>x.w)))];
   const words=TW.filter(({w})=>wres[w.id]!==undefined).map(({w})=>wres[w.id]==='new'?{id:w.id,en:w.en,new:true}:{id:w.id,en:w.en,ok:wres[w.id]});
-  const rec={date:today,minutes:+$('#mins').value||1,pattern_id:p.id,pattern:p.pattern,attempts,correct,accuracy:Math.round(acc*100)/100,own_sentence:own,weak_words:weak,memo,conversation:$('#conv').checked,words,listening:TL.filter(l=>lres[l.id]!==undefined).map(l=>({id:l.id,ok:lres[l.id]})),listening_coach:$('#lis').checked};
+  const rec={date:today,minutes:+$('#mins').value||1,pattern_id:p.id,pattern:p.pattern,attempts,correct,accuracy:Math.round(acc*100)/100,own_sentence:own,weak_words:weak,memo,conversation:$('#conv').checked,coach:$('#coach').value.trim(),words,listening:TL.filter(l=>lres[l.id]!==undefined).map(l=>({id:l.id,ok:lres[l.id]})),listening_coach:$('#lis').checked};
   $('#record').textContent='記録して\n```json\n'+JSON.stringify(rec,null,2)+'\n```';
   document.querySelectorAll('#steps a').forEach((a,i)=>a.classList.toggle('done',
     [Object.keys(best).some(k=>P[idx-1]&&k.startsWith(P[idx-1].id+'-')),keys.every(k=>best[k]&&best[k].score>=.9),TW.length>0&&TW.every(({w})=>wres[w.id]!==undefined),!!own,$('#conv').checked,(TL.length>0&&TL.every(l=>lres[l.id]!==undefined))||$('#lis').checked,false][i]));
@@ -447,8 +453,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.isComposing&&e.target.matches('.typed input')){e.preventDefault();checkTyped(e.target.closest('.item'))}
 });
 $('#ownMic').addEventListener('click',e=>listen(e.currentTarget,alts=>{$('#own').value=alts[0];save();update()},t=>{$('#own').value=t}));
-const save=()=>store.set('ed-draft',{date:today,own:$('#own').value,memo:$('#memo').value,conv:$('#conv').checked,lis:$('#lis').checked});
-['own','memo','conv','lis','mins'].forEach(id=>$('#'+id).addEventListener('input',()=>{save();update()}));
+const save=()=>store.set('ed-draft',{date:today,own:$('#own').value,memo:$('#memo').value,coach:$('#coach').value,conv:$('#conv').checked,lis:$('#lis').checked});
+['own','memo','coach','conv','lis','mins'].forEach(id=>$('#'+id).addEventListener('input',()=>{save();update()}));
 ['conv','lis'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();update()}));
 function move(d){idx=Math.max(0,Math.min(P.length-1,idx+d));best={};store.set('ed-override',{date:today,id:P[idx].id});render()}
 $('#prev').addEventListener('click',()=>move(-1));$('#next').addEventListener('click',()=>move(1));
@@ -468,6 +474,7 @@ setInterval(()=>{const m=Math.max(1,Math.round((Date.now()-start)/60000));if(doc
     const [p,s]=await Promise.all(['data/phrases.json','data/sessions.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
     P=p;S=Array.isArray(s)?s:[];
     W=await fetch('data/words.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+    C=await fetch('data/corrections.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     L=await fetch('data/listening.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   }catch(e){notice('データを読み込めませんでした。GitHub Pagesで公開したURLから開いてください（ファイルを直接開くと動きません）。');return}
   const last=[...S].sort((a,b)=>a.date<b.date?-1:1).pop();
@@ -475,7 +482,7 @@ setInterval(()=>{const m=Math.max(1,Math.round((Date.now()-start)/60000));if(doc
   if(id>P.length){id=P.length;notice('全部の型を終えました！ふだんは「記録して」のときに自動で補充されますが、今回は補充されていないようです。Codeタブで「新しい型を20個追加して」と頼んでください。')}
   const ov=store.get('ed-override');if(ov&&ov.date===today)id=ov.id;
   idx=Math.max(0,P.findIndex(x=>x.id===id));
-  const d=store.get('ed-draft');if(d&&d.date===today){$('#own').value=d.own||'';$('#memo').value=d.memo||'';$('#conv').checked=!!d.conv;$('#lis').checked=!!d.lis}
+  const d=store.get('ed-draft');if(d&&d.date===today){$('#own').value=d.own||'';$('#memo').value=d.memo||'';$('#coach').value=d.coach||'';$('#conv').checked=!!d.conv;$('#lis').checked=!!d.lis}
   if(!SR)notice('このブラウザは音声認識に対応していません。PCはChromeかEdge、AndroidはChromeで開いてください。');
   if('speechSynthesis' in window)speechSynthesis.getVoices();
   const wd=store.get('ed-words');if(wd&&wd.date===today)wres=wd.res||{};
