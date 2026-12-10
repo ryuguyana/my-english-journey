@@ -151,5 +151,107 @@
       }
     ],
     "listening_coach": true
+  },
+  {
+    "date": "2026-12-10",
+    "minutes": 27,
+    "pattern_id": 5,
+    "pattern": "I'm good at ~.",
+    "attempts": 8,
+    "correct": 6,
+    "accuracy": 1,
+    "own_sentence": "I'm pretty good at doing the laundry.",
+    "weak_words": [],
+    "memo": "野菜炒め",
+    "conversation": true,
+    "coach": "【まとめ】\n× I'm good at thinking agile. → ○ I'm good at thinking about agile.（アジャイルについて考えるのが得意です）\n× I'm good at cooking vegetable fried rice. → ○ I'm good at cooking stir-fried vegetables.（野菜炒めを作るのが得意です）\n\n単語：stir-fried vegetables = 野菜炒め、stock trading = 株トレード\n\n言いたかったけど言えなかったこと：野菜炒め",
+    "words": [
+      {
+        "id": 6,
+        "en": "schedule",
+        "ok": true
+      },
+      {
+        "id": 7,
+        "en": "explain",
+        "ok": true
+      },
+      {
+        "id": 8,
+        "en": "tired",
+        "ok": true
+      },
+      {
+        "id": 9,
+        "en": "reservation",
+        "ok": true
+      },
+      {
+        "id": 10,
+        "en": "actually",
+        "ok": true
+      },
+      {
+        "id": 1,
+        "en": "full-stack",
+        "ok": true
+      },
+      {
+        "id": 2,
+        "en": "validate",
+        "ok": true
+      },
+      {
+        "id": 3,
+        "en": "weekend",
+        "ok": true
+      },
+      {
+        "id": 4,
+        "en": "order",
+        "ok": true
+      },
+      {
+        "id": 5,
+        "en": "recently",
+        "ok": true
+      },
+      {
+        "id": 11,
+        "en": "neighbor",
+        "new": true
+      },
+      {
+        "id": 12,
+        "en": "commute",
+        "new": true
+      },
+      {
+        "id": 13,
+        "en": "improve",
+        "new": true
+      },
+      {
+        "id": 14,
+        "en": "interested",
+        "new": true
+      },
+      {
+        "id": 15,
+        "en": "weather",
+        "new": true
+      }
+    ],
+    "listening": [
+      {
+        "id": 1,
+        "ok": true
+      },
+      {
+        "id": 3,
+        "ok": true
+      }
+    ],
+    "listening_coach": false
   }
 ]

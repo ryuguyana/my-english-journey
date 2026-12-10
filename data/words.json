@@ -58,5 +58,7 @@
   {"id":57,"en":"practice","ja":"練習する","ex":"I practice English every day.","exja":"毎日英語を練習しています。","tip":"prac を強く。a は口を大きく横に開く。"},
   {"id":58,"en":"example","ja":"例","ex":"Can you give me an example?","exja":"例を出してもらえますか？","tip":"xam を強く。x は「グズ」に近い音。"},
   {"id":59,"en":"usually","ja":"ふだんは","ex":"I usually cook dinner at home.","exja":"ふだんは家で夕食を作ります。","tip":"u を強く。真ん中は「ジュ」を軽く。"},
-  {"id":60,"en":"tomorrow","ja":"明日","ex":"See you tomorrow.","exja":"また明日。","tip":"mor を強く。最初の to は弱く「タ」くらい。"}
+  {"id":60,"en":"tomorrow","ja":"明日","ex":"See you tomorrow.","exja":"また明日。","tip":"mor を強く。最初の to は弱く「タ」くらい。"},
+  {"id":61,"memo":"野菜炒め","en":"stir-fried vegetables","ja":"野菜炒め","ex":"I'm good at cooking stir-fried vegetables.","exja":"野菜炒めを作るのが得意です。","tip":"stir は口をあまり開けずに「ア」と「ウ」の間の音で、舌を丸める。"},
+  {"id":62,"memo":"会話で言えなかった：株トレード","en":"stock trading","ja":"株の売り買い（株トレード）","ex":"I like stock trading.","exja":"株トレードが好きです。","tip":"stock の o は口を大きく開けて「ア」に近く、k は小さく止める。"}
 ]

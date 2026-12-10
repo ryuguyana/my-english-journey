@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": 1,
+    "date": "2026-12-10",
+    "wrong": "I'm good at thinking agile.",
+    "right": "I'm good at thinking about agile.",
+    "ja": "アジャイルについて考えるのが得意です"
+  },
+  {
+    "id": 2,
+    "date": "2026-12-10",
+    "wrong": "I'm good at cooking vegetable fried rice.",
+    "right": "I'm good at cooking stir-fried vegetables.",
+    "ja": "野菜炒めを作るのが得意です"
+  }
+]
