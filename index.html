@@ -8,11 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 毎日続けた事実を、誇らしく、正確に
-   IDEA: 薬の箱。連続日数がラベルの主役、カレンダーは服用記録シート
+   IDEA: 薬の箱。これまでの練習回数（減らない数字）がラベルの主役、カレンダーは服用記録シート。お休みの日は連続を切らない
    PICTURE: 半年分の学習カレンダー（ヒートマップ）を大きく
    COLOUR/TYPE: クリーム・オレンジ・ピーチ・こげ茶（三毛猫がマスコット） / Schibsted Grotesk 800 + Noto Sans JP
    LAYOUT: 箱を区画に切るように、太い線で矩形に分割 */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1d130b);--ink:light-dark(#2a1a0e,#fbefe2);--mute:light-dark(#7a5640,#cfae92);--em:#e8650f;--emk:light-dark(#b8480a,#ffa25c);--pk:light-dark(#ffe2bf,#4a2c16);--line:light-dark(#3a2414,#6e4a2e);--card:light-dark(#fff0dc,#2b1c10);--bad:light-dark(#c4123f,#ff7d9c);--ok:light-dark(#4d7c0f,#a3d65c)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1d130b);--ink:light-dark(#2a1a0e,#fbefe2);--mute:light-dark(#7a5640,#cfae92);--em:#e8650f;--emk:light-dark(#b8480a,#ffa25c);--pk:light-dark(#ffe2bf,#4a2c16);--line:light-dark(#3a2414,#6e4a2e);--card:light-dark(#fff0dc,#2b1c10);--bad:light-dark(#c4123f,#ff7d9c);--ok:light-dark(#4d7c0f,#a3d65c);--rest:light-dark(#b9d7c4,#2f5a42)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
@@ -58,12 +58,12 @@ h2{font-size:20px;line-height:1.3;margin:0 0 12px}
   <section class="hero">
     <div class="box streak">
       <img class="neko" src="img/calico.svg" alt="三毛猫のマスコット">
-      <div><div class="n" id="streak">0</div><div class="u">日連続で練習中</div></div>
+      <div><div class="u">これまで</div><div class="n" id="count">0</div><div class="u">回 練習しました</div></div>
       <div class="st" id="status">読み込み中…</div>
-      <div class="meta"><span>最長記録<b id="longest">0日</b></span><span>今日の型<b id="nowPat">—</b></span></div>
+      <div class="meta"><span>連続<b id="streak">0日</b></span><span>最長<b id="longest">0日</b></span><span>今日の型<b id="nowPat">—</b></span></div>
     </div>
     <div class="box cal">
-      <h2>学習カレンダー <small>少<i style="background:var(--card)"></i><i style="background:#e8650f44"></i><i style="background:#e8650f88"></i><i style="background:#e8650fcc"></i><i style="background:#e8650f"></i>多（分）</small></h2>
+      <h2>学習カレンダー <small>少<i style="background:var(--card)"></i><i style="background:#e8650f44"></i><i style="background:#e8650f88"></i><i style="background:#e8650fcc"></i><i style="background:#e8650f"></i>多（分）<i style="background:var(--rest);margin-left:8px"></i>休み</small></h2>
       <div class="fig" id="heat"><svg id="heatSvg" role="img" aria-label="日ごとの学習時間のカレンダー"></svg></div>
     </div>
   </section>
@@ -143,7 +143,9 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const now=new Date(),today=ymd(now);
-let S=[],P=[],W=[],TOTAL=20;
+let S=[],P=[],W=[],R=new Set(),TOTAL=20;
+// data/rest.json: [{from:"2026-12-05",to:"2026-12-07"}] 休んだ日（何日でも）。連続は切れないが、日数には数えない
+const restSet=list=>{const r=new Set();(Array.isArray(list)?list:[]).forEach(x=>{if(!x||!x.from)return;let d=pd(x.from);const e=pd(x.to||x.from);for(let i=0;d<=e&&i<400;i++){r.add(ymd(d));d=add(d,1)}});return r};
 
 $('#schema').textContent=JSON.stringify({date:"2026-12-05",minutes:12,pattern_id:2,pattern:"I'm working on ~.",attempts:9,correct:6,accuracy:0.86,own_sentence:"I'm working on a login page.",weak_words:["working"],memo:"",conversation:true,words:[{id:3,en:"deadline",ok:true},{id:4,en:"feature",ok:false},{id:7,en:"explain",new:true}],listening:[{id:3,ok:true},{id:4,ok:false}],listening_coach:false},null,2);
 
@@ -164,22 +166,29 @@ function demoData(){
 function stats(){
   const byDay={};S.forEach(s=>{byDay[s.date]=(byDay[s.date]||0)+(+s.minutes||0)});
   const days=Object.keys(byDay).sort();
-  let cur=0,d=byDay[today]!==undefined?now:add(now,-1);
-  while(byDay[ymd(d)]!==undefined){cur++;d=add(d,-1)}
-  let longest=0,run=0,prev=null;
-  days.forEach(x=>{run=prev&&ymd(add(pd(prev),1))===x?run+1:1;longest=Math.max(longest,run);prev=x});
+  // 練習した日は+1、お休みの日は+0で続ける、どちらでもない日で切れる（今日はまだ途中なので切らない）
+  let cur=0,d=now;
+  for(let i=0;i<4000;i++){const k=ymd(d);if(byDay[k]!==undefined)cur++;else if(!R.has(k)&&k!==today)break;d=add(d,-1)}
+  let longest=0,run=0;
+  if(days.length)for(let x=pd(days[0]);x<=now;x=add(x,1)){const k=ymd(x);if(byDay[k]!==undefined)run++;else if(!R.has(k)&&k!==today)run=0;longest=Math.max(longest,run)}
   return {byDay,days,cur,longest};
 }
 
 function render(){
   const st=stats(),{byDay,days,cur,longest}=st;
   const sorted=[...S].sort((a,b)=>a.date<b.date?-1:1);
-  $('#streak').textContent=cur;$('#longest').textContent=longest+'日';
+  $('#count').textContent=S.length;$('#streak').textContent=cur+'日';$('#longest').textContent=longest+'日';
   const last=sorted[sorted.length-1];
   const doneToday=byDay[today]!==undefined;
   const nextId=!last?1:doneToday?last.pattern_id:Math.min(TOTAL,last.pattern_id+1);
   $('#nowPat').textContent=P[nextId-1]?P[nextId-1].pattern:'—';
-  $('#status').innerHTML=doneToday?'今日の練習は完了。この調子で明日も！':cur>0?`今日はまだです。練習すると<b>${cur+1}日連続</b>になります。<a href="practice.html">練習する →</a>`:'今日から始めましょう。<a href="practice.html">練習する →</a>';
+  const go='<a href="practice.html">練習する →</a>';
+  const lastDay=days[days.length-1],away=lastDay?Math.round((pd(today)-pd(lastDay))/864e5):0;
+  $('#status').innerHTML=doneToday?`今日の練習は完了。${S.length}回目です！`
+    :R.has(today)?'今日はお休みの日。ゆっくり休んでくださいね。'
+    :!lastDay?'今日から始めましょう。'+go
+    :away>=2?`おかえりなさい！また始めるのが一番えらいです。今日で<b>${S.length+1}回目</b>になります。${go}`
+    :`今日はまだです。練習すると<b>${S.length+1}回目</b>になります。${go}`;
   const total=Object.values(byDay).reduce((a,b)=>a+b,0);
   $('#kDays').innerHTML=`${days.length}<small>日</small>`;
   const thisMonth=days.filter(x=>x.slice(0,7)===today.slice(0,7)).length;
@@ -227,8 +236,8 @@ function drawHeat(){
     for(let d=0;d<7;d++){
       const day=add(first,w*7+d);if(day>now)continue;
       const k=ymd(day),m=byDay[k],x=lab+w*(c+gap),y=18+d*(c+gap);
-      const col=m===undefined?'var(--card)':m<5?'#e8650f44':m<10?'#e8650f88':m<15?'#e8650fcc':'#e8650f';
-      s+=`<rect x="${x}" y="${y}" width="${c}" height="${c}" rx="3" fill="${col}"${k===today?' stroke="var(--ink)" stroke-width="2"':''}><title>${k}${m!==undefined?' '+m+'分':''}</title></rect>`;
+      const col=m===undefined?(R.has(k)?'var(--rest)':'var(--card)'):m<5?'#e8650f44':m<10?'#e8650f88':m<15?'#e8650fcc':'#e8650f';
+      s+=`<rect x="${x}" y="${y}" width="${c}" height="${c}" rx="3" fill="${col}"${k===today?' stroke="var(--ink)" stroke-width="2"':''}><title>${k}${m!==undefined?' '+m+'分':R.has(k)?' お休み':''}</title></rect>`;
       if(d===0&&day.getMonth()!==lastM&&day.getDate()<=7){lastM=day.getMonth();s+=`<text x="${x}" y="12" font-size="12" fill="var(--mute)">${day.getMonth()+1}月</text>`}
     }
   }
@@ -267,6 +276,7 @@ $('#demoBtn').addEventListener('click',()=>{
   try{
     const [p,s]=await Promise.all(['data/phrases.json','data/sessions.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
     P=p;real=Array.isArray(s)?s:[];S=real;
+    R=restSet(await fetch('data/rest.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]));
     W=await fetch('data/words.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   }catch(e){$('#status').textContent='データを読み込めませんでした。GitHub Pagesの公開URLから開いてください。';return}
   if(!real.length){$('#demo').style.display='flex';$('#demoMsg').textContent='まだ記録がありません。練習を記録すると、ここに表示されます。'}
