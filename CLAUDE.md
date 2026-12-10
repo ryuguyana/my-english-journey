@@ -26,8 +26,8 @@ GitHub Pages で公開しているため、**リポジトリの中身はすべ�
 2. `logs/YYYY-MM.md` に、その日のセクションを追記する
    ```
    ## YYYY-MM-DD 型{pattern_id}: {pattern}
-   - 時間: {minutes}分 / 正確さ: {accuracy を%で}
-   - 自分の文: {own_sentence}
+   - 時間: {minutes}分
+   - 自分の文: {own_sentence}（{語数}語）
    - 苦手な単語: {weak_words}
    - 言えなかったこと: {memo}
    - 単語: {words を「新 validate / ○ deadline / × feature」の形で（new は新、ok:true は○、ok:false は×）。words が空なら書かない}

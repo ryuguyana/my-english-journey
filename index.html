@@ -83,7 +83,7 @@ h2{font-size:20px;line-height:1.3;margin:0 0 12px}
     <div class="box kpi"><div class="l">学習した日</div><div class="v" id="kDays">0<small>日</small></div><div class="d" id="kDaysD"></div></div>
     <div class="box kpi"><div class="l">合計の学習時間</div><div class="v" id="kMin">0<small>分</small></div><div class="d" id="kMinD"></div></div>
     <div class="box kpi"><div class="l">進んだ型</div><div class="v" id="kPat">0<small>/ 20</small></div><div class="meter"><i id="kPatM" style="width:0"></i></div></div>
-    <div class="box kpi pink"><div class="l">発音の正確さ（直近7回）</div><div class="v" id="kAcc">—</div><div class="d" id="kAccD"></div></div>
+    <div class="box kpi pink"><div class="l">自分の文の長さ（平均）</div><div class="v" id="kAcc">—</div><div class="d" id="kAccD"></div></div>
     <div class="box kpi"><div class="l">覚えた単語</div><div class="v" id="kWord">0<small>個</small></div><div class="d" id="kWordD"></div></div>
   </section>
 
@@ -98,8 +98,8 @@ h2{font-size:20px;line-height:1.3;margin:0 0 12px}
 @media(max-width:600px){.mrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
   <section class="box trend">
-    <h2 id="trendTitle">発音の正確さの推移</h2>
-    <div class="fig" id="chart"><svg id="chartSvg" role="img" aria-label="回ごとの発音の正確さ"></svg></div>
+    <h2 id="trendTitle">自分の文の長さの推移</h2>
+    <div class="fig" id="chart"><svg id="chartSvg" role="img" aria-label="回ごとの自分の文の語数"></svg></div>
   </section>
   <section class="box medals">
     <h2>バッジ（学習した日数）</h2>
@@ -126,7 +126,7 @@ code{overflow-wrap:anywhere}
   <section class="two">
     <div class="box"><h2>苦手な単語 トップ8</h2><div id="weak"></div></div>
     <div class="box"><h2>最近の記録</h2>
-      <table class="stack"><thead><tr><th>日付</th><th>型</th><th>自分の文</th><th class="num">正確さ</th><th class="num">時間</th></tr></thead><tbody id="recent"></tbody></table>
+      <table class="stack"><thead><tr><th>日付</th><th>型</th><th>自分の文</th><th class="num">語数</th><th class="num">時間</th></tr></thead><tbody id="recent"></tbody></table>
     </div>
   </section>
   <footer>
@@ -143,6 +143,8 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const now=new Date(),today=ymd(now);
+// 自分の文の語数（I'm や stir-fried は1語）
+const wlen=s=>(String(s||'').match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)||[]).length;
 let S=[],P=[],W=[],R=new Set(),TOTAL=20;
 // data/rest.json: [{from:"2026-12-05",to:"2026-12-07"}] 休んだ日（何日でも）。連続は切れないが、日数には数えない
 const restSet=list=>{const r=new Set();(Array.isArray(list)?list:[]).forEach(x=>{if(!x||!x.from)return;let d=pd(x.from);const e=pd(x.to||x.from);for(let i=0;d<=e&&i<400;i++){r.add(ymd(d));d=add(d,1)}});return r};
@@ -198,14 +200,14 @@ function render(){
   const maxPat=S.reduce((m,s)=>Math.max(m,+s.pattern_id||0),0);
   TOTAL=Math.max(P.length||20,maxPat);
   $('#kPat').innerHTML=`${maxPat}<small>/ ${TOTAL}</small>`;$('#kPatM').style.width=(maxPat/TOTAL*100)+'%';
-  const accs=sorted.map(s=>+s.accuracy).filter(x=>!isNaN(x));
-  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  if(accs.length){
-    const r=accs.slice(-7),p=accs.slice(-14,-7);
-    $('#kAcc').innerHTML=`${Math.round(avg(r)*100)}<small>%</small>`;
-    if(p.length){const dlt=Math.round((avg(r)-avg(p))*100);$('#kAccD').innerHTML=`その前の7回より <span class="${dlt>=0?'up':'down'}">${dlt>=0?'+':''}${dlt}ポイント</span>`}else $('#kAccD').textContent='';
-  }else{$('#kAcc').textContent='—';$('#kAccD').textContent=''}
-  if(accs.length>=2){const f=Math.round(avg(accs.slice(0,3))*100),l=Math.round(avg(accs.slice(-3))*100);$('#trendTitle').textContent=l>=f?`発音の正確さは最初の3回の${f}%から、直近3回は${l}%に上がりました`:`発音の正確さの推移（直近3回の平均 ${l}%）`}
+  const lens=sorted.map(s=>wlen(s.own_sentence)).filter(x=>x>0);
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,f1=x=>Math.round(x*10)/10;
+  if(lens.length){
+    const r=lens.slice(-7),p=lens.slice(-14,-7);
+    $('#kAcc').innerHTML=`${f1(avg(r))}<small>語</small>`;
+    $('#kAccD').innerHTML=p.length?(d=>`その前の7回より <span class="${d>=0?'up':'down'}">${d>=0?'+':''}${d}語</span>`)(f1(avg(r)-avg(p))):`最長 ${Math.max(...lens)}語`;
+  }else{$('#kAcc').textContent='—';$('#kAccD').textContent='練習ページの「4. 自分の文」で増えます'}
+  if(lens.length>=2){const f=f1(avg(lens.slice(0,3))),l=f1(avg(lens.slice(-3)));$('#trendTitle').textContent=l>f?`自分の文は最初の3回の平均${f}語から、直近3回は${l}語に長くなりました`:`自分の文の長さの推移（直近3回の平均 ${l}語・最長 ${Math.max(...lens)}語）`}
   // 単語：言えたら段階+1、言えなかったら0。段階3以上（間隔をあけて3回連続で言えた）を「覚えた」とする
   const ws={};sorted.forEach(s=>(s.words||[]).forEach(w=>{ws[w.id]=w.new?(ws[w.id]||0):w.ok?Math.min(5,(ws[w.id]||0)+1):0}));
   const seen=Object.keys(ws).length,mastered=Object.values(ws).filter(b=>b>=3).length;
@@ -219,7 +221,7 @@ function render(){
   const wc={};S.forEach(s=>(s.weak_words||[]).forEach(w=>{w=String(w).toLowerCase();wc[w]=(wc[w]||0)+1}));
   const wl=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,8),wm=wl[0]?wl[0][1]:1;
   $('#weak').innerHTML=wl.length?wl.map(([w,c])=>`<div class="wrow"><span>${esc(w)}</span><span class="b"><i style="width:${c/wm*100}%"></i></span><span>${c}回</span></div>`).join(''):'<p class="empty">まだありません。🎤で赤くなった単語がここに集まります。</p>';
-  $('#recent').innerHTML=sorted.slice(-7).reverse().map(s=>`<tr><td style="white-space:nowrap">${esc(s.date.slice(5).replace('-','/'))}</td><td>${esc(s.pattern)}</td><td>${esc(s.own_sentence)}</td><td class="num">${isNaN(+s.accuracy)?'':Math.round(s.accuracy*100)+'%'}</td><td class="num">${esc(s.minutes)}分</td></tr>`).join('')||'<tr><td colspan="5" class="empty">まだ記録がありません。</td></tr>';
+  $('#recent').innerHTML=sorted.slice(-7).reverse().map(s=>`<tr><td style="white-space:nowrap">${esc(s.date.slice(5).replace('-','/'))}</td><td>${esc(s.pattern)}</td><td>${esc(s.own_sentence)}</td><td class="num">${s.own_sentence?wlen(s.own_sentence)+'語':''}</td><td class="num">${esc(s.minutes)}分</td></tr>`).join('')||'<tr><td colspan="5" class="empty">まだ記録がありません。</td></tr>';
   drawHeat();drawChart();
 }
 
@@ -246,15 +248,16 @@ function drawHeat(){
 }
 function drawChart(){
   const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;
-  const pts=[...S].sort((a,b)=>a.date<b.date?-1:1).filter(s=>!isNaN(+s.accuracy)).slice(-40);
+  const pts=[...S].sort((a,b)=>a.date<b.date?-1:1).map(s=>({date:s.date,v:wlen(s.own_sentence)})).filter(p=>p.v>0).slice(-40);
   if(pts.length<2){chart.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">2回以上記録すると推移が表示されます</text>`;return}
   const L=W<520?30:40,R=12,T=14,B=28,iw=W-L-R,ih=H-T-B;
-  const X=i=>L+i*iw/(pts.length-1),Y=v=>T+(1-v)*ih;
+  const top=Math.max(12,Math.ceil(Math.max(...pts.map(p=>p.v))/4)*4);
+  const X=i=>L+i*iw/(pts.length-1),Y=v=>T+(1-v/top)*ih;
   let s='';
-  [0,.5,1].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--card)" stroke-width="2"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v*100}%</text>`);
-  const ma=pts.map((_,i)=>{const w=pts.slice(Math.max(0,i-6),i+1);return w.reduce((a,b)=>a+ +b.accuracy,0)/w.length});
-  s+=`<path d="M${X(0)},${Y(0)} `+pts.map((p,i)=>`L${X(i)},${Y(+p.accuracy)}`).join(' ')+` L${X(pts.length-1)},${Y(0)}Z" fill="#e8650f1f"/>`;
-  s+=`<path d="`+pts.map((p,i)=>`${i?'L':'M'}${X(i)},${Y(+p.accuracy)}`).join(' ')+`" fill="none" stroke="#e8650f88" stroke-width="2"/>`;
+  [0,top/2,top].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--card)" stroke-width="2"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}語</text>`);
+  const ma=pts.map((_,i)=>{const w=pts.slice(Math.max(0,i-6),i+1);return w.reduce((a,b)=>a+b.v,0)/w.length});
+  s+=`<path d="M${X(0)},${Y(0)} `+pts.map((p,i)=>`L${X(i)},${Y(p.v)}`).join(' ')+` L${X(pts.length-1)},${Y(0)}Z" fill="#e8650f1f"/>`;
+  s+=`<path d="`+pts.map((p,i)=>`${i?'L':'M'}${X(i)},${Y(p.v)}`).join(' ')+`" fill="none" stroke="#e8650f88" stroke-width="2"/>`;
   s+=`<path d="`+ma.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ')+`" fill="none" stroke="var(--emk)" stroke-width="4" stroke-linejoin="round"/>`;
   const li=pts.length-1;s+=`<circle cx="${X(li)}" cy="${Y(ma[li])}" r="6" fill="var(--emk)"/>`;
   s+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--mute)">${pts[0].date.slice(5).replace('-','/')}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${pts[li].date.slice(5).replace('-','/')}</text>`;
