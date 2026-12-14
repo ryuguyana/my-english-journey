@@ -33,5 +33,19 @@
     "wrong": "I don't eat curry.",
     "right": "I haven't eaten curry recently.",
     "ja": "最近カレーを食べていません。"
+  },
+  {
+    "id": 6,
+    "date": "2026-12-15",
+    "wrong": "I will go Yokohama today.",
+    "right": "I'm going to Yokohama today.",
+    "ja": "今日は横浜に行きます"
+  },
+  {
+    "id": 7,
+    "date": "2026-12-15",
+    "wrong": "I need to write to a business trip report.",
+    "right": "I need to write a business trip report.",
+    "ja": "出張報告を書く必要があります"
   }
 ]

@@ -355,5 +355,98 @@
       }
     ],
     "listening_coach": false
+  },
+  {
+    "date": "2026-12-15",
+    "minutes": 25,
+    "pattern_id": 7,
+    "pattern": "I need to ~.",
+    "attempts": 17,
+    "correct": 9,
+    "accuracy": 1,
+    "own_sentence": "I need to eat vegetables because they are healthy.",
+    "weak_words": [],
+    "memo": "",
+    "conversation": true,
+    "coach": "【まとめ】\n\n× I will go Yokohama today. → ○ I'm going to Yokohama today.（今日は横浜に行きます）\n× I need to write to a business trip report. → ○ I need to write a business trip report.（出張報告を書く必要があります）\n× I need to develop products. → ○ I'm trying to develop products.（製品を開発しようとしています）\n\n単語：business trip report = 出張報告、have a meeting = 会議をする、in person = 対面で\n\n一番長く話せた答え：I'm going to Yokohama today, and I need to have a meeting with a customer. We usually work together online, so I need to meet the customer in person.（2文）",
+    "words": [
+      {
+        "id": 16,
+        "en": "probably",
+        "ok": true
+      },
+      {
+        "id": 17,
+        "en": "share",
+        "ok": true
+      },
+      {
+        "id": 18,
+        "en": "hobby",
+        "ok": true
+      },
+      {
+        "id": 61,
+        "en": "stir-fried vegetables",
+        "ok": true
+      },
+      {
+        "id": 62,
+        "en": "stock trading",
+        "ok": true
+      },
+      {
+        "id": 11,
+        "en": "neighbor",
+        "ok": true
+      },
+      {
+        "id": 12,
+        "en": "commute",
+        "ok": true
+      },
+      {
+        "id": 13,
+        "en": "improve",
+        "ok": true
+      },
+      {
+        "id": 14,
+        "en": "interested",
+        "ok": true
+      },
+      {
+        "id": 15,
+        "en": "weather",
+        "ok": true
+      },
+      {
+        "id": 64,
+        "en": "coworker",
+        "new": true
+      },
+      {
+        "id": 63,
+        "en": "manufacturing",
+        "new": true
+      },
+      {
+        "id": 19,
+        "en": "decide",
+        "new": true
+      },
+      {
+        "id": 20,
+        "en": "already",
+        "new": true
+      },
+      {
+        "id": 21,
+        "en": "laundry",
+        "new": true
+      }
+    ],
+    "listening": [],
+    "listening_coach": false
   }
 ]
