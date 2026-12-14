@@ -31,7 +31,7 @@ GitHub Pages で公開しているため、**リポジトリの中身はすべ�
    - 苦手な単語: {weak_words}
    - 言えなかったこと: {memo}
    - 単語: {words を「新 validate / ○ deadline / × feature」の形で（new は新、ok:true は○、ok:false は×）。words が空なら書かない}
-   - 聞き取り: {listening を「○ 3 / × 4」の形で（ok:true は○、ok:false は×）。listening_coach が true なら「（English Coach でも練習）」を付ける。どちらもなければ書かない}
+   - 聞き取り: {listening を「○ 3 / × 4」の形で（ok:true は○、ok:false は×）。listening_coach が true なら「（English Coach で30秒トークも練習）」を付ける（listening_coach は「English Coach で30秒トーク（自分で考えて話す）をした」の印）。どちらもなければ書かない}
    ```
 3. `weak-words.md` を更新する（単語ごとに出てきた回数を数え、多い順に並べる）
 4. 貼られた文章に会話の添削（Claudeとの会話の感想や指摘）が含まれていれば、ログにも要約して残す（おまけの聞き取り練習で English Coach に教わった「聞き取れなかった単語・表現」も同じように残す）
