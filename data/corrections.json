@@ -12,5 +12,26 @@
     "wrong": "I'm good at cooking vegetable fried rice.",
     "right": "I'm good at cooking stir-fried vegetables.",
     "ja": "野菜炒めを作るのが得意です"
+  },
+  {
+    "id": 3,
+    "date": "2026-12-14",
+    "wrong": "I'm trying to develop the products.",
+    "right": "I'm trying to develop products.",
+    "ja": "製品を開発しようとしています。"
+  },
+  {
+    "id": 4,
+    "date": "2026-12-14",
+    "wrong": "I like thinking about many idea.",
+    "right": "I'm thinking about many ideas now.",
+    "ja": "今たくさんのアイデアを考えています。"
+  },
+  {
+    "id": 5,
+    "date": "2026-12-14",
+    "wrong": "I don't eat curry.",
+    "right": "I haven't eaten curry recently.",
+    "ja": "最近カレーを食べていません。"
   }
 ]

@@ -253,5 +253,107 @@
       }
     ],
     "listening_coach": false
+  },
+  {
+    "date": "2026-12-14",
+    "minutes": 28,
+    "pattern_id": 6,
+    "pattern": "I'm trying to ~.",
+    "attempts": 12,
+    "correct": 8,
+    "accuracy": 1,
+    "own_sentence": "I'm trying to learn English every day because I want to have everyday conversations in English.",
+    "weak_words": [],
+    "memo": "",
+    "conversation": true,
+    "coach": "【まとめ】\n\n× I'm trying to develop the products. → ○ I'm trying to develop products.（製品を開発しようとしています。）\n× I like thinking about many idea. → ○ I'm thinking about many ideas now.（今たくさんのアイデアを考えています。）\n× I don't eat curry. → ○ I haven't eaten curry recently.（最近カレーを食べていません。）\n\n単語：for manufacturing companies = 製造業向け、coworkers = 同僚、recently = 最近\n\n一番長く話せた答え：I'm trying to develop SaaS products for manufacturing companies. I like it because I'm thinking about many ideas now.（2文）",
+    "words": [
+      {
+        "id": 11,
+        "en": "neighbor",
+        "ok": true
+      },
+      {
+        "id": 12,
+        "en": "commute",
+        "ok": true
+      },
+      {
+        "id": 13,
+        "en": "improve",
+        "ok": true
+      },
+      {
+        "id": 14,
+        "en": "interested",
+        "ok": true
+      },
+      {
+        "id": 15,
+        "en": "weather",
+        "ok": true
+      },
+      {
+        "id": 6,
+        "en": "schedule",
+        "ok": true
+      },
+      {
+        "id": 7,
+        "en": "explain",
+        "ok": true
+      },
+      {
+        "id": 8,
+        "en": "tired",
+        "ok": true
+      },
+      {
+        "id": 9,
+        "en": "reservation",
+        "ok": true
+      },
+      {
+        "id": 10,
+        "en": "actually",
+        "ok": true
+      },
+      {
+        "id": 62,
+        "en": "stock trading",
+        "new": true
+      },
+      {
+        "id": 61,
+        "en": "stir-fried vegetables",
+        "new": true
+      },
+      {
+        "id": 16,
+        "en": "probably",
+        "new": true
+      },
+      {
+        "id": 17,
+        "en": "share",
+        "new": true
+      },
+      {
+        "id": 18,
+        "en": "hobby",
+        "new": true
+      }
+    ],
+    "listening": [
+      {
+        "id": 4,
+        "ok": true
+      },
+      {
+        "id": 5,
+        "ok": true
+      }
+    ],
+    "listening_coach": false
   }
 ]
