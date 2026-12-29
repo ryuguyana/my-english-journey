@@ -65,5 +65,8 @@
   {"id":64,"memo":"会話で言えなかった：同僚","en":"coworker","ja":"同僚（いっしょに働く人）","ex":"I usually eat lunch with my coworkers.","exja":"ふだんは同僚とお昼を食べます。","tip":"co を強く「コウ」とのばし、work の or は舌を丸めた「ア〜」。"},
   {"id":65,"memo":"会話で言えなかった：出張報告","en":"business trip","ja":"出張","ex":"I need to write a business trip report.","exja":"出張報告を書く必要があります。","tip":"business は「ビズネス」と2つの音で言い、真ん中の i はほとんど言わない。"},
   {"id":66,"memo":"会話で言えなかった：会議をする","en":"have a meeting","ja":"会議をする・打ち合わせをする","ex":"I need to have a meeting with a customer today.","exja":"今日はお客さんと打ち合わせをする必要があります。","tip":"have a は「ハヴァ」とつなげて、a は弱く短く。"},
-  {"id":67,"memo":"会話で言えなかった：対面で","en":"in person","ja":"対面で・直接会って","ex":"I need to meet the customer in person.","exja":"お客さんに直接会う必要があります。","tip":"in person は「インパースン」とつなげ、per を強く、舌を丸める。"}
+  {"id":67,"memo":"会話で言えなかった：対面で","en":"in person","ja":"対面で・直接会って","ex":"I need to meet the customer in person.","exja":"お客さんに直接会う必要があります。","tip":"in person は「インパースン」とつなげ、per を強く、舌を丸める。"},
+  {"id":68,"memo":"技術書","en":"technical book","ja":"技術書（技術について書いた本）","ex":"My plan is to read a technical book.","exja":"私の予定は技術書を読むことです。","tip":"technical は最初の tech を強く、「テクニコー」のように最後の l は軽く。"},
+  {"id":69,"memo":"会話で言えなかった：予定","en":"plan","ja":"予定・計画","ex":"Do you have any plans this weekend?","exja":"今週末、何か予定はありますか？","tip":"plan の a は口を横に大きく開けた「ア」と「エ」の間の音。"},
+  {"id":70,"memo":"会話で言えなかった：野菜の鍋","en":"vegetable hot pot","ja":"野菜の鍋（鍋料理）","ex":"I want to cook a vegetable hot pot for myself.","exja":"自分のために野菜の鍋を作りたい。","tip":"vegetable は「ヴェジタブル」と3つの音で、最初の ve を強く。hot pot は t を小さく止める。"}
 ]

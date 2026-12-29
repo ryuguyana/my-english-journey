@@ -448,5 +448,98 @@
     ],
     "listening": [],
     "listening_coach": false
+  },
+  {
+    "date": "2026-12-29",
+    "minutes": 30,
+    "pattern_id": 8,
+    "pattern": "Do you want to ~?",
+    "attempts": 15,
+    "correct": 9,
+    "accuracy": 1,
+    "own_sentence": "Yes, I want to go to the park on Sunday because I want to run.",
+    "weak_words": [],
+    "memo": "技術書",
+    "conversation": true,
+    "coach": "【まとめ】\n× Because I will run. → ○ because I want to run.（走りたいから）\n× I want to cook dinner for me. → ○ I want to cook dinner for myself.（自分のために夕食を作りたい）\n× The plan is read a technical book. → ○ My plan is to read a technical book.（私の予定は技術書を読むことです）\n\n単語：technical book = 技術書、plans = 予定、vegetable hot pot = 野菜の鍋\n\n一番長く話せた答え：My plan is to read a technical book, and I will buy dinner.（2文分）\n\n言いたかったけど言えなかったこと：技術書",
+    "words": [
+      {
+        "id": 19,
+        "en": "decide",
+        "ok": true
+      },
+      {
+        "id": 20,
+        "en": "already",
+        "ok": true
+      },
+      {
+        "id": 21,
+        "en": "laundry",
+        "ok": true
+      },
+      {
+        "id": 63,
+        "en": "manufacturing",
+        "ok": true
+      },
+      {
+        "id": 64,
+        "en": "coworker",
+        "ok": true
+      },
+      {
+        "id": 16,
+        "en": "probably",
+        "ok": true
+      },
+      {
+        "id": 17,
+        "en": "share",
+        "ok": true
+      },
+      {
+        "id": 18,
+        "en": "hobby",
+        "ok": true
+      },
+      {
+        "id": 61,
+        "en": "stir-fried vegetables",
+        "ok": true
+      },
+      {
+        "id": 62,
+        "en": "stock trading",
+        "ok": true
+      },
+      {
+        "id": 67,
+        "en": "in person",
+        "new": true
+      },
+      {
+        "id": 66,
+        "en": "have a meeting",
+        "new": true
+      },
+      {
+        "id": 65,
+        "en": "business trip",
+        "new": true
+      },
+      {
+        "id": 22,
+        "en": "available",
+        "new": true
+      },
+      {
+        "id": 23,
+        "en": "solve",
+        "new": true
+      }
+    ],
+    "listening": [],
+    "listening_coach": false
   }
 ]

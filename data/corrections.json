@@ -47,5 +47,26 @@
     "wrong": "I need to write to a business trip report.",
     "right": "I need to write a business trip report.",
     "ja": "出張報告を書く必要があります"
+  },
+  {
+    "id": 8,
+    "date": "2026-12-29",
+    "wrong": "Because I will run.",
+    "right": "because I want to run.",
+    "ja": "走りたいから"
+  },
+  {
+    "id": 9,
+    "date": "2026-12-29",
+    "wrong": "I want to cook dinner for me.",
+    "right": "I want to cook dinner for myself.",
+    "ja": "自分のために夕食を作りたい"
+  },
+  {
+    "id": 10,
+    "date": "2026-12-29",
+    "wrong": "The plan is read a technical book.",
+    "right": "My plan is to read a technical book.",
+    "ja": "私の予定は技術書を読むことです"
   }
 ]
